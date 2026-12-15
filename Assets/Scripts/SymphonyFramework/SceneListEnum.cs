@@ -5,6 +5,10 @@ public enum SceneListEnum : int
 {
     /// <summary> Noneを表す。 </summary>
     None = 0,
-    /// <summary> SampleSceneを表す。 </summary>
-    SampleScene = 1,
+    /// <summary> Titleを表す。 </summary>
+    Title = 1,
+    /// <summary> Gameを表す。 </summary>
+    Game = 2,
+    /// <summary> Resultを表す。 </summary>
+    Result = 3,
 }
