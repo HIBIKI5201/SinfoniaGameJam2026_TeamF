@@ -184,7 +184,7 @@ UI は uGUI と TextMeshPro で作る（案）。日本語フォントがない�
 気をつけること：
 
 - **`Pause()` の中で `enabled = false` にしない。** `OnDisable` が呼ばれて登録が外れ、`Resume()` が届かなくなる。
-- クールタイムなどは `Time.deltaTime` を足して測るか、`Fermata.WaitForSecondsAsync<IGameplayPausable>` で待つ。`Time.time` で測るとポーズ中も進む。
+- クールタイムなどは、`Update` の先頭でポーズの確認を通ったあとに `Time.deltaTime` を足して測るか、`Fermata.WaitForSecondsAsync<IGameplayPausable>` で待つ。`Time.time` で測るとポーズ中も進む。
 - 動きは `Update` の中で進める。`Rigidbody2D` の速度に任せると、ポーズ中も動き続ける。
 - メニューからタイトルへ戻るときやリトライするときは、シーンを切り替える前にポーズを解除する。ポーズ状態はシーンを替えても残る。
 - 止まらないものがないか、新しく動くものを作るたびにポーズして確かめる。
@@ -227,11 +227,18 @@ worktree が要るのは、**2つのブランチで同時に作業するとき**
 例：Claude が元のフォルダで `feature/terrain`、Antigravity が worktree で `feature/scroll`。
 
 ```powershell
-git worktree add ..\TeamF_antigravity -b feature/scroll
+git worktree add ..\TeamF_antigravity -b feature/scroll main
 ```
 
-Unity で開かない worktree では `.meta` が作られない。元のフォルダでそのブランチに切り替え、Unity に `.meta` を作らせてから一緒にコミットする。
-同じブランチは2つのフォルダで同時に開けない。worktree 側で `.cs` をコミットし、`git worktree remove` で片付けてから切り替える。
+先に `main` を最新にしておく。最後の `main` を省くと、今いるブランチから作られ、ほかの機能の変更が混ざる。
+
+Unity で開かない worktree では `.meta` が作られない。`.cs` と `.meta` を同じコミットにするため、次の順で元のフォルダに移す。
+
+1. worktree 側で `.cs` を仮にコミットする（push しない）。
+2. `git worktree remove` で worktree を片付ける。同じブランチは2つのフォルダで同時に開けないため。
+3. 元のフォルダの作業中の変更を、コミットするか `git stash -u` で退避する。
+4. 元のフォルダでそのブランチに切り替え、Unity に `.meta` を作らせる。
+5. コンパイルを確かめ、`.meta` を追加して `git commit --amend` で仮のコミットにまとめてから push する。
 
 1つのフォルダの中で書き込む AI は、同時に1つだけにする。どちらの AI も `AGENTS.md` を読む。
 
