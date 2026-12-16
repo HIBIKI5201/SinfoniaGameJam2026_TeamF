@@ -6,6 +6,16 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerData", menuName = "DEEP BURST/自機")]
 public class PlayerData : ScriptableObject
 {
+    [Header("体力")]
+    [SerializeField, Range(1, 20), Tooltip("自機の最大HP")]
+    private int _maxHp = 3;
+
+    [SerializeField, Range(0f, 5f), Tooltip("ダメージを受けたあとの無敵時間（秒）")]
+    private float _invincibleDuration = 1.5f;
+
+    [SerializeField, Range(1, 30), Tooltip("HPが1回復するのに必要な鉱石のかたまりの数")]
+    private int _oreLumpsPerHeal = 5;
+
     [Header("移動")]
     [SerializeField, Range(1f, 30f), Tooltip("自機の移動速度（ブロック/秒）")]
     private float _moveSpeed = 12f;
@@ -35,6 +45,9 @@ public class PlayerData : ScriptableObject
     [SerializeField, Range(0.1f, 3f), Tooltip("弾1発で削る円の半径（ブロック）")]
     private float _digRadius = 0.7f;
 
+    public int MaxHp => _maxHp;
+    public float InvincibleDuration => _invincibleDuration;
+    public int OreLumpsPerHeal => _oreLumpsPerHeal;
     public float MoveSpeed => _moveSpeed;
     public float HitBoxSize => _hitBoxSize;
     public float ShotInterval => _shotInterval;

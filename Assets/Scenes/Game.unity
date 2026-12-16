@@ -143,10 +143,18 @@ PrefabInstance:
       propertyPath: _scrollRig
       value: 
       objectReference: {fileID: 2046730874}
+    - target: {fileID: 118779814240758490, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _gameSession
+      value: 
+      objectReference: {fileID: 498936642}
     - target: {fileID: 3219075336184285150, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 5869742859045221703, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _gameSession
+      value: 
+      objectReference: {fileID: 498936642}
     - target: {fileID: 9150326543682801493, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -214,6 +222,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe436fb3eec011e42a1e3a4b2553f240, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMover
+--- !u!114 &105876786 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5869742859045221703, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+  m_PrefabInstance: {fileID: 105876783}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68d658db0101993489e088fa26531343, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
 --- !u!1001 &193478786
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -282,6 +301,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d48fd52c042df94e808e1b5f266db45, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TerrainGrid
+--- !u!114 &193478788 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3518822873289179426, guid: df27924954f5d65488a1b482dbeff002, type: 3}
+  m_PrefabInstance: {fileID: 193478786}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e18deba781f856c4f8f40e3697138696, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TerrainGenerator
 --- !u!1 &498936641
 GameObject:
   m_ObjectHideFlags: 0
@@ -311,10 +341,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f65a00422831146a19b6947c8c147b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
+  _scrollData: {fileID: 11400000, guid: 239e95d971b3fba4fa6664ddfc9efd6c, type: 2}
+  _playerData: {fileID: 11400000, guid: 0bb316de8976338498399d01d4d5a526, type: 2}
+  _soilBlock: {fileID: 11400000, guid: 2fcd20f06fe31ce4c82601cc536a1516, type: 2}
+  _rockBlock: {fileID: 11400000, guid: 67d71b88465ec4b4d97317509301a74d, type: 2}
+  _oreBlock: {fileID: 11400000, guid: ba4b6d172c985e54cb5410acd965c545, type: 2}
   _scrollRig: {fileID: 2046730874}
   _playerMover: {fileID: 105876785}
   _playerShooter: {fileID: 105876784}
+  _playerHealth: {fileID: 105876786}
+  _enemySpawner: {fileID: 691249531}
   _terrain: {fileID: 193478787}
+  _clearFlashRenderer: {fileID: 1838631158}
 --- !u!4 &498936643
 Transform:
   m_ObjectHideFlags: 0
@@ -406,6 +444,55 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 524519053}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &691249530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 691249532}
+  - component: {fileID: 691249531}
+  m_Layer: 0
+  m_Name: EnemySpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &691249531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691249530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 454d7980f0d386944b5597298768e548, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
+  _enemyPrefab: {fileID: 6037611381030193353, guid: bd0c05b4016a61f489171e5fd71d44cb, type: 3}
+  _terrain: {fileID: 193478787}
+  _terrainGenerator: {fileID: 193478788}
+  _scrollRig: {fileID: 2046730874}
+  _gameSession: {fileID: 498936642}
+--- !u!4 &691249532
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691249530}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -548,8 +635,100 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1838631159}
   m_Father: {fileID: 2046730875}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1838631157
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1838631159}
+  - component: {fileID: 1838631158}
+  m_Layer: 0
+  m_Name: ClearFlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &1838631158
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838631157}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 100
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 7482667652216324306, guid: ef4a806a7f04ee94daf36a354a6bb498, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!4 &1838631159
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838631157}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 5}
+  m_LocalScale: {x: 40, y: 22, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1017094179}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2046730873
 GameObject:
@@ -608,3 +787,4 @@ SceneRoots:
   - {fileID: 2046730875}
   - {fileID: 105876783}
   - {fileID: 498936643}
+  - {fileID: 691249532}

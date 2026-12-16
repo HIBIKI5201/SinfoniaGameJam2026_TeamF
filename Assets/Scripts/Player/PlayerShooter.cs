@@ -22,6 +22,9 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField, Tooltip("画面下端の位置を読むためのスクロール")]
     private ScrollRig _scrollRig;
 
+    [SerializeField, Tooltip("掘った結果を渡す進行管理")]
+    private GameSession _gameSession;
+
     private InputAction _shotAction;
     private ObjectPool<Bullet> _bulletPool;
     private Action<Bullet> _releaseBulletAction;
@@ -112,7 +115,7 @@ public class PlayerShooter : MonoBehaviour
             Vector2 origin = new Vector2(center.x + offsetX, center.y);
 
             Bullet bullet = _bulletPool.Get();
-            bullet.Launch(origin, direction, _playerData, _terrain, _scrollRig, _releaseBulletAction);
+            bullet.Launch(origin, direction, _playerData, _terrain, _scrollRig, _gameSession, _releaseBulletAction);
         }
     }
 

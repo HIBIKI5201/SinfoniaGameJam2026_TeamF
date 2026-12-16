@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60b955c340ea4bb4991f50dd84977b90, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
+  _maxHp: 3
+  _invincibleDuration: 1.5
+  _oreLumpsPerHeal: 5
   _moveSpeed: 12
   _hitBoxSize: 0.7
   _shotInterval: 0.12

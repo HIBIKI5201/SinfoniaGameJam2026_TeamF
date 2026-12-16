@@ -3,7 +3,7 @@ using SymphonyFramework.FermataModule;
 using UnityEngine;
 
 /// <summary>
-///     自機が撃つ弾。1粒以下の刻みで進み、地面に当たったら削ってプールへ戻る。
+///     自機が撃つ弾。1粒以下の刻みで進み、敵や地面に当たったらプールへ戻る。
 /// </summary>
 public class Bullet : MonoBehaviour
 {
@@ -14,6 +14,7 @@ public class Bullet : MonoBehaviour
     private PlayerData _playerData;
     private TerrainGrid _terrain;
     private ScrollRig _scrollRig;
+    private GameSession _gameSession;
     private Action<Bullet> _returnToPool;
     private bool _isActive;
 
@@ -26,6 +27,7 @@ public class Bullet : MonoBehaviour
         PlayerData playerData,
         TerrainGrid terrain,
         ScrollRig scrollRig,
+        GameSession gameSession,
         Action<Bullet> returnToPool)
     {
         transform.position = new Vector3(startPosition.x, startPosition.y, 0f);
@@ -33,6 +35,7 @@ public class Bullet : MonoBehaviour
         _playerData = playerData;
         _terrain = terrain;
         _scrollRig = scrollRig;
+        _gameSession = gameSession;
         _returnToPool = returnToPool;
         _isActive = true;
     }
@@ -45,6 +48,11 @@ public class Bullet : MonoBehaviour
         }
 
         if (!_isActive || _playerData == null)
+        {
+            return;
+        }
+
+        if (_gameSession != null && _gameSession.IsEnded)
         {
             return;
         }
@@ -69,13 +77,42 @@ public class Bullet : MonoBehaviour
             if (_terrain != null && _terrain.IsSolid(position))
             {
                 transform.position = new Vector3(position.x, position.y, 0f);
-                _terrain.Dig(position, _playerData.DigRadius, _playerData.BulletPower);
+                DigResult result = _terrain.Dig(position, _playerData.DigRadius, _playerData.BulletPower);
+                if (_gameSession != null)
+                {
+                    _gameSession.ApplyDigResult(result);
+                }
+
                 ReturnToPool();
                 return;
             }
         }
 
         transform.position = new Vector3(position.x, position.y, 0f);
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (Fermata.IsPaused<IGameplayPausable>())
+        {
+            return;
+        }
+
+        if (!_isActive || _playerData == null)
+        {
+            return;
+        }
+
+        if (_gameSession != null && _gameSession.IsEnded)
+        {
+            return;
+        }
+
+        if (other.TryGetComponent(out Enemy enemy))
+        {
+            enemy.TakeDamage(_playerData.BulletPower);
+            ReturnToPool();
+        }
     }
 
     private void ReturnToPool()

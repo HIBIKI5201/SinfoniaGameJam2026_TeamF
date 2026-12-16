@@ -17,6 +17,15 @@ public static class PlayResult
     /// </summary>
     public static int FirstChunkNumber { get; set; }
 
+    /// <summary>獲得したスコア。</summary>
+    public static int Score { get; set; }
+
+    /// <summary>いちばん深く進んだ深さ（km）。</summary>
+    public static float DepthKm { get; set; }
+
+    /// <summary>地球の中心（ゴール）に到達してクリアしたか。</summary>
+    public static bool IsClear { get; set; }
+
     /// <summary>
     ///     前のプレイの結果を消す。プレイを始めるときに呼ぶ。
     /// </summary>
@@ -24,5 +33,8 @@ public static class PlayResult
     {
         DugChunks.Clear();
         FirstChunkNumber = 0;
+        Score = 0;
+        DepthKm = 0f;
+        IsClear = false;
     }
 }

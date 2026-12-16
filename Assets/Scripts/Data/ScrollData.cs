@@ -50,7 +50,7 @@ public class ScrollData : ScriptableObject
     }
 
     /// <summary>
-    ///     進んだブロック数を深さ（km）に直す。
+    ///     進んだブロック数を深さ（km）に直す。6400km を超えないようにする。
     /// </summary>
     public float BlocksToDepthKm(float blocks)
     {
@@ -59,7 +59,8 @@ public class ScrollData : ScriptableObject
             return 0f;
         }
 
-        return Mathf.Max(0f, blocks) / _stageLengthInBlocks * GoalDepthKm;
+        float depthKm = Mathf.Max(0f, blocks) / _stageLengthInBlocks * GoalDepthKm;
+        return Mathf.Min(GoalDepthKm, depthKm);
     }
 
     /// <summary>
