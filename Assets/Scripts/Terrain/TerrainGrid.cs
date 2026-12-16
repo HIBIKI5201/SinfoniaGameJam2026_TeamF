@@ -291,6 +291,7 @@ public class TerrainGrid : MonoBehaviour
     private void CreateChunks(int firstChunkNumber)
     {
         PlayResult.Clear();
+        PlayResult.FirstChunkNumber = firstChunkNumber;
         _generator.ChooseNewPath();
         _firstChunkNumber = firstChunkNumber;
 
