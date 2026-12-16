@@ -67,6 +67,16 @@ public class PlayerData : ScriptableObject
     [SerializeField, Range(0f, 10f), Tooltip("鉱石のかたまり1個で縮むクールタイム（秒）")]
     private float _dashCooldownReductionPerOreLump = 0.5f;
 
+    [Header("演出")]
+    [SerializeField, Tooltip("HPが減ったときの演出")]
+    private FeedbackData _damageFeedback;
+
+    [SerializeField, Tooltip("ダッシュ開始時の演出")]
+    private FeedbackData _dashFeedback;
+
+    [SerializeField, Tooltip("ショットを1回撃ったときの演出（弾ごとではない）")]
+    private FeedbackData _shotFeedback;
+
     public int MaxHp => _maxHp;
     public float InvincibleDuration => _invincibleDuration;
     public int OreLumpsPerHeal => _oreLumpsPerHeal;
@@ -86,4 +96,7 @@ public class PlayerData : ScriptableObject
     public float DashInvincibleDuration => _dashInvincibleDuration;
     public float DashCooldown => _dashCooldown;
     public float DashCooldownReductionPerOreLump => _dashCooldownReductionPerOreLump;
+    public FeedbackData DamageFeedback => _damageFeedback;
+    public FeedbackData DashFeedback => _dashFeedback;
+    public FeedbackData ShotFeedback => _shotFeedback;
 }

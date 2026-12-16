@@ -13,14 +13,23 @@ public class Enemy : MonoBehaviour
     [SerializeField, Tooltip("HP・速さ・掘削・爆発の設定")]
     private EnemyData _enemyData;
 
+    [SerializeField, Tooltip("被弾時に白く大きくする見た目（未設定なら子オブジェクトから取得）")]
+    private SpriteRenderer _visualRenderer;
+
     private TerrainGrid _terrain;
     private ScrollRig _scrollRig;
     private GameSession _gameSession;
+    private FeedbackPlayer _feedbackPlayer;
 
     private float _moveDirectionX = 1f;
     private int _currentHp;
     private float _distanceSinceLastDig;
     private bool _isDead;
+
+    private Color _baseVisualColor = Color.white;
+    private Vector3 _baseVisualScale = Vector3.one;
+    private bool _hasBaseVisual;
+    private float _hitFlashRemaining;
 
     /// <summary>現在のHP。</summary>
     public int CurrentHp => _currentHp;
@@ -34,6 +43,7 @@ public class Enemy : MonoBehaviour
     private void Awake()
     {
         _currentHp = _enemyData != null ? _enemyData.MaxHp : 1;
+        CacheVisualDefaults();
     }
 
     /// <summary>
@@ -43,15 +53,18 @@ public class Enemy : MonoBehaviour
         float moveDirectionX,
         TerrainGrid terrain,
         ScrollRig scrollRig,
-        GameSession gameSession)
+        GameSession gameSession,
+        FeedbackPlayer feedbackPlayer = null)
     {
         _moveDirectionX = moveDirectionX >= 0f ? 1f : -1f;
         _terrain = terrain;
         _scrollRig = scrollRig;
         _gameSession = gameSession;
+        _feedbackPlayer = feedbackPlayer;
         _currentHp = _enemyData != null ? _enemyData.MaxHp : 1;
         _distanceSinceLastDig = 0f;
         _isDead = false;
+        ResetHitFlash();
     }
 
     private void Update()
@@ -70,6 +83,8 @@ public class Enemy : MonoBehaviour
         {
             return;
         }
+
+        UpdateHitFlash(Time.deltaTime);
 
         float scrollSpeed = _scrollRig != null ? _scrollRig.CurrentSpeed : 0f;
         float verticalSpeed = _enemyData.UpwardSpeedInScreen - scrollSpeed;
@@ -106,6 +121,13 @@ public class Enemy : MonoBehaviour
         if (_currentHp <= 0)
         {
             ExplodeAndDestroy();
+            return;
+        }
+
+        StartHitFlash();
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_enemyData.HitFeedback, transform.position);
         }
     }
 
@@ -160,13 +182,18 @@ public class Enemy : MonoBehaviour
     {
         _isDead = true;
 
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_enemyData.ExplodeFeedback, transform.position);
+        }
+
         if (_terrain != null && _enemyData.ExplosionRadius > 0f)
         {
             DigResult result = _terrain.Dig(transform.position, _enemyData.ExplosionRadius, _enemyData.ExplosionPower);
             if (_gameSession != null)
             {
                 // 爆発で壊した鉱石は、自機が撃ったときと同じようにスコアと回復へ反映する。
-                _gameSession.ApplyDigResult(result);
+                _gameSession.ApplyDigResult(result, transform.position);
             }
         }
 
@@ -176,5 +203,57 @@ public class Enemy : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    private void CacheVisualDefaults()
+    {
+        if (_visualRenderer == null)
+        {
+            _visualRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        if (_visualRenderer != null && !_hasBaseVisual)
+        {
+            _baseVisualColor = _visualRenderer.color;
+            _baseVisualScale = _visualRenderer.transform.localScale;
+            _hasBaseVisual = true;
+        }
+    }
+
+    private void StartHitFlash()
+    {
+        CacheVisualDefaults();
+        if (_visualRenderer == null || _enemyData == null)
+        {
+            return;
+        }
+
+        _hitFlashRemaining = _enemyData.HitFlashDuration;
+        _visualRenderer.color = Color.white;
+        _visualRenderer.transform.localScale = _baseVisualScale * _enemyData.HitFlashScaleMultiplier;
+    }
+
+    private void UpdateHitFlash(float deltaTime)
+    {
+        if (_hitFlashRemaining <= 0f)
+        {
+            return;
+        }
+
+        _hitFlashRemaining -= deltaTime;
+        if (_hitFlashRemaining <= 0f)
+        {
+            ResetHitFlash();
+        }
+    }
+
+    private void ResetHitFlash()
+    {
+        _hitFlashRemaining = 0f;
+        if (_visualRenderer != null && _hasBaseVisual)
+        {
+            _visualRenderer.color = _baseVisualColor;
+            _visualRenderer.transform.localScale = _baseVisualScale;
+        }
     }
 }

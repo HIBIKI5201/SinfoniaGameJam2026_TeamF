@@ -39,6 +39,19 @@ public class EnemyData : ScriptableObject
     [SerializeField, Range(1, 20), Tooltip("爆発の威力（粒の耐久を減らす量）")]
     private int _explosionPower = 3;
 
+    [Header("演出")]
+    [SerializeField, Tooltip("弾が当たったときの演出")]
+    private FeedbackData _hitFeedback;
+
+    [SerializeField, Tooltip("倒れて爆発したときの演出")]
+    private FeedbackData _explodeFeedback;
+
+    [SerializeField, Range(0.01f, 0.3f), Tooltip("弾が当たったときに白く光って大きくなる秒数")]
+    private float _hitFlashDuration = 0.06f;
+
+    [SerializeField, Range(1f, 1.5f), Tooltip("弾が当たったときに見た目を大きくする倍率")]
+    private float _hitFlashScaleMultiplier = 1.15f;
+
     public int MaxHp => _maxHp;
     public float MoveSpeed => _moveSpeed;
     public float UpwardSpeedInScreen => _upwardSpeedInScreen;
@@ -49,4 +62,8 @@ public class EnemyData : ScriptableObject
     public float DigIntervalDistance => _digIntervalDistance;
     public float ExplosionRadius => _explosionRadius;
     public int ExplosionPower => _explosionPower;
+    public FeedbackData HitFeedback => _hitFeedback;
+    public FeedbackData ExplodeFeedback => _explodeFeedback;
+    public float HitFlashDuration => _hitFlashDuration;
+    public float HitFlashScaleMultiplier => _hitFlashScaleMultiplier;
 }

@@ -27,6 +27,9 @@ public class PlayerDash : MonoBehaviour
     [SerializeField, Tooltip("掘った結果の反映と終了判定に使う進行管理")]
     private GameSession _gameSession;
 
+    [SerializeField, Tooltip("ダッシュ開始の演出を鳴らす演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
     private InputAction _moveAction;
     private InputAction _dashAction;
 
@@ -183,6 +186,11 @@ public class PlayerDash : MonoBehaviour
         _distanceUntilNextDig = 0f;
         _cooldownRemaining = _playerData.DashCooldown;
         _dashInvincibleRemaining = _playerData.DashInvincibleDuration;
+
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_playerData.DashFeedback, transform.position);
+        }
     }
 
     private void StepDash(float deltaTime)
@@ -243,7 +251,7 @@ public class PlayerDash : MonoBehaviour
         DigResult result = _terrain.Dig(center, digRadius, _playerData.DashDigPower);
         if (_gameSession != null)
         {
-            _gameSession.ApplyDigResult(result);
+            _gameSession.ApplyDigResult(result, center);
         }
     }
 }

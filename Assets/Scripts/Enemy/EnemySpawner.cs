@@ -28,6 +28,9 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField, Tooltip("スコアや終了状態を渡す進行管理")]
     private GameSession _gameSession;
 
+    [SerializeField, Tooltip("敵の演出を再生する演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
     private float _spawnTimer;
 
     private void Update()
@@ -66,6 +69,6 @@ public class EnemySpawner : MonoBehaviour
         float directionX = fromLeft ? 1f : -1f;
 
         Enemy enemy = Instantiate(_enemyPrefab, new Vector3(spawnX, spawnY, 0f), Quaternion.identity);
-        enemy.Initialize(directionX, _terrain, _scrollRig, _gameSession);
+        enemy.Initialize(directionX, _terrain, _scrollRig, _gameSession, _feedbackPlayer);
     }
 }

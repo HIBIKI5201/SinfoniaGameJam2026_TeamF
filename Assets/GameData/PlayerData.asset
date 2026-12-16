@@ -31,3 +31,6 @@ MonoBehaviour:
   _dashInvincibleDuration: 0.2
   _dashCooldown: 3
   _dashCooldownReductionPerOreLump: 0.5
+  _damageFeedback: {fileID: 11400000, guid: 99157c9d9f89f3b439bc4b3f68e621b0, type: 2}
+  _dashFeedback: {fileID: 11400000, guid: 46704c8d4b93bf343a10767d41bda464, type: 2}
+  _shotFeedback: {fileID: 11400000, guid: 239c97bd1fd63e24fae32a9d3eec329a, type: 2}

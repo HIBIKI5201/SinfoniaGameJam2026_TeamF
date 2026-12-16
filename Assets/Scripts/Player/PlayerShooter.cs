@@ -25,6 +25,9 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField, Tooltip("掘った結果を渡す進行管理")]
     private GameSession _gameSession;
 
+    [SerializeField, Tooltip("ショットの演出を鳴らす演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
     private InputAction _shotAction;
     private ObjectPool<Bullet> _bulletPool;
     private Action<Bullet> _releaseBulletAction;
@@ -103,6 +106,11 @@ public class PlayerShooter : MonoBehaviour
         float spreadAngle = _playerData.SpreadAngle;
         float spawnWidth = _playerData.ShotSpawnWidth;
         Vector2 center = transform.position;
+
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_playerData.ShotFeedback, center);
+        }
 
         for (int i = 0; i < bulletCount; i++)
         {

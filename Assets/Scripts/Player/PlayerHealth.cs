@@ -24,6 +24,9 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField, Tooltip("ダッシュの無敵状態を読むための参照")]
     private PlayerDash _playerDash;
 
+    [SerializeField, Tooltip("被弾の演出を再生する演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
     private int _currentHp;
     private float _invincibleRemaining;
     private float _blinkTimer;
@@ -129,6 +132,11 @@ public class PlayerHealth : MonoBehaviour
         }
 
         _currentHp = Mathf.Max(0, _currentHp - amount);
+        if (_feedbackPlayer != null && _playerData != null)
+        {
+            _feedbackPlayer.Play(_playerData.DamageFeedback, transform.position);
+        }
+
         if (_currentHp > 0 && _playerData != null)
         {
             _invincibleRemaining = _playerData.InvincibleDuration;

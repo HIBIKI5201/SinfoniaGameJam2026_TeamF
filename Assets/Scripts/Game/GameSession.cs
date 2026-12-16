@@ -54,6 +54,19 @@ public class GameSession : MonoBehaviour
     [SerializeField, Tooltip("クリア時に画面を白く光らせるための仮のオーバーレイ")]
     private SpriteRenderer _clearFlashRenderer;
 
+    [SerializeField, Tooltip("破片・SE・揺れ・ヒットストップを再生する演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
+    [Header("ゴール演出")]
+    [SerializeField, Tooltip("ゴール時の核の爆発演出")]
+    private FeedbackData _coreExplosionFeedback;
+
+    [SerializeField, Range(0f, 3f), Tooltip("核の爆発から画面が白くなり始めるまでの秒数")]
+    private float _clearWhiteFadeDelay = 0.8f;
+
+    [SerializeField, Range(0.1f, 3f), Tooltip("クリア時に画面が白くなるのにかける秒数")]
+    private float _clearWhiteFadeDuration = 1f;
+
     private int _score;
     private int _oreLumpProgress;
     private GameEndReason _endReason = GameEndReason.None;
@@ -152,10 +165,10 @@ public class GameSession : MonoBehaviour
     }
 
     /// <summary>
-    ///     地面を削った結果から、スコア・HP回復・ダッシュのクールタイム短縮を反映する。
+    ///     地面を削った結果から、スコア・HP回復・ダッシュのクールタイム短縮と破片演出を反映する。
     ///     弾、敵の爆発、ダッシュで削ったときだけ呼ぶ。
     /// </summary>
-    public void ApplyDigResult(DigResult result)
+    public void ApplyDigResult(DigResult result, Vector2 position)
     {
         if (IsEnded)
         {
@@ -202,6 +215,31 @@ public class GameSession : MonoBehaviour
                 float reduction = result.OreLumpCount * _playerData.DashCooldownReductionPerOreLump;
                 _playerDash.ReduceCooldown(reduction);
             }
+        }
+
+        PlayDigFeedback(result, position);
+    }
+
+    private void PlayDigFeedback(DigResult result, Vector2 position)
+    {
+        if (_feedbackPlayer == null)
+        {
+            return;
+        }
+
+        if (result.SoilCount > 0 && _soilBlock != null)
+        {
+            _feedbackPlayer.Play(_soilBlock.BreakFeedback, position);
+        }
+
+        if (result.RockCount > 0 && _rockBlock != null)
+        {
+            _feedbackPlayer.Play(_rockBlock.BreakFeedback, position);
+        }
+
+        if (result.OreCount > 0 && _oreBlock != null)
+        {
+            _feedbackPlayer.Play(_oreBlock.BreakFeedback, position);
         }
     }
 
@@ -260,6 +298,16 @@ public class GameSession : MonoBehaviour
             _terrain.RecordRemainingChunks();
         }
 
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.ClearHitStop();
+            if (reason == GameEndReason.Clear)
+            {
+                Vector3 explosionPosition = _playerMover != null ? _playerMover.transform.position : Vector3.zero;
+                _feedbackPlayer.Play(_coreExplosionFeedback, explosionPosition);
+            }
+        }
+
         PlayResult.Score = _score;
         PlayResult.DepthKm = DepthKm;
         PlayResult.IsClear = IsClear;
@@ -279,11 +327,26 @@ public class GameSession : MonoBehaviour
     {
         _endWaitTimer += Time.deltaTime;
 
-        if (IsClear && _clearFlashRenderer != null)
+        if (IsClear)
         {
-            Color color = _clearFlashRenderer.color;
-            color.a = Mathf.Clamp01(_endWaitTimer / EndTransitionDuration);
-            _clearFlashRenderer.color = color;
+            float fadeDuration = Mathf.Max(0.01f, _clearWhiteFadeDuration);
+            float fadeElapsed = _endWaitTimer - _clearWhiteFadeDelay;
+
+            if (_clearFlashRenderer != null)
+            {
+                Color color = _clearFlashRenderer.color;
+                color.a = fadeElapsed <= 0f ? 0f : Mathf.Clamp01(fadeElapsed / fadeDuration);
+                _clearFlashRenderer.color = color;
+            }
+
+            float totalClearDuration = _clearWhiteFadeDelay + fadeDuration;
+            if (_endWaitTimer >= totalClearDuration && !_hasRequestedResult)
+            {
+                _hasRequestedResult = true;
+                _ = Attacca.LoadAsync(ResultSceneName, mode: LoadSceneMode.Single);
+            }
+
+            return;
         }
 
         if (_endWaitTimer >= EndTransitionDuration && !_hasRequestedResult)
