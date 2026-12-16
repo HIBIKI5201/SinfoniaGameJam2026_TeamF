@@ -147,6 +147,10 @@ PrefabInstance:
       propertyPath: _gameSession
       value: 
       objectReference: {fileID: 498936642}
+    - target: {fileID: 118779814240758490, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _feedbackPlayer
+      value: 
+      objectReference: {fileID: 939860868}
     - target: {fileID: 3219075336184285150, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: m_Name
       value: Player
@@ -159,10 +163,18 @@ PrefabInstance:
       propertyPath: _gameSession
       value: 
       objectReference: {fileID: 498936642}
+    - target: {fileID: 4263973476449294573, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _feedbackPlayer
+      value: 
+      objectReference: {fileID: 939860868}
     - target: {fileID: 5869742859045221703, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: _gameSession
       value: 
       objectReference: {fileID: 498936642}
+    - target: {fileID: 5869742859045221703, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _feedbackPlayer
+      value: 
+      objectReference: {fileID: 939860868}
     - target: {fileID: 9150326543682801493, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -252,6 +264,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 985a558a848af16429534f692414382c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
+--- !u!212 &105876788 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 7027252533873888440, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+  m_PrefabInstance: {fileID: 105876783}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &193478786
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -373,6 +390,10 @@ MonoBehaviour:
   _enemySpawner: {fileID: 691249531}
   _terrain: {fileID: 193478787}
   _clearFlashRenderer: {fileID: 1838631158}
+  _feedbackPlayer: {fileID: 939860868}
+  _coreExplosionFeedback: {fileID: 11400000, guid: 4aa9fa0fa4c45a64ebf2af5631d7b0c5, type: 2}
+  _clearWhiteFadeDelay: 0.8
+  _clearWhiteFadeDuration: 1
 --- !u!4 &498936643
 Transform:
   m_ObjectHideFlags: 0
@@ -506,6 +527,7 @@ MonoBehaviour:
   _terrainGenerator: {fileID: 193478788}
   _scrollRig: {fileID: 2046730874}
   _gameSession: {fileID: 498936642}
+  _feedbackPlayer: {fileID: 939860868}
 --- !u!4 &691249532
 Transform:
   m_ObjectHideFlags: 0
@@ -513,6 +535,102 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 691249530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &793219877
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 793219879}
+  - component: {fileID: 793219878}
+  m_Layer: 0
+  m_Name: DashAfterimage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &793219878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 793219877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4af3f191c7d5a24381ac7ee4e87321f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DashAfterimage
+  _playerDash: {fileID: 105876787}
+  _sourceRenderer: {fileID: 105876788}
+  _spawnInterval: 0.03
+  _fadeDuration: 0.2
+  _startAlpha: 0.55
+  _maxActiveGhosts: 16
+--- !u!4 &793219879
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 793219877}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &939860867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 939860869}
+  - component: {fileID: 939860868}
+  m_Layer: 0
+  m_Name: FeedbackPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &939860868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 939860867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06988e8c01fe91e4fa2116cbe303e737, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FeedbackPlayer
+  _cameraTransform: {fileID: 1017094179}
+  _maxActiveParticles: 32
+--- !u!4 &939860869
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 939860867}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -658,6 +776,83 @@ Transform:
   m_Children:
   - {fileID: 1838631159}
   m_Father: {fileID: 2046730875}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1298192360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1298192363}
+  - component: {fileID: 1298192362}
+  - component: {fileID: 1298192361}
+  m_Layer: 0
+  m_Name: DeadlineWarning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1298192361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1298192360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 10
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 0}
+--- !u!114 &1298192362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1298192360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9fa13f8f720e36438be357cc84ae8e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeadlineWarning
+  _scrollData: {fileID: 11400000, guid: 239e95d971b3fba4fa6664ddfc9efd6c, type: 2}
+  _warningFeedback: {fileID: 11400000, guid: 50c8f167827134d4d8d72a1695572222, type: 2}
+  _scrollRig: {fileID: 2046730874}
+  _playerMover: {fileID: 105876785}
+  _gameSession: {fileID: 498936642}
+  _feedbackPlayer: {fileID: 939860868}
+  _volume: {fileID: 1298192361}
+  _warningColor: {r: 1, g: 0.05, b: 0.05, a: 1}
+  _vignetteCenter: {x: 0.5, y: 0.15}
+  _minIntensity: 0.08
+  _nearMaxIntensity: 0.55
+  _closestMaxIntensity: 0.75
+  _smoothness: 0.55
+  _minBlinksPerSecond: 1
+  _maxBlinksPerSecond: 3
+--- !u!4 &1298192363
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1298192360}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1838631157
 GameObject:
@@ -808,3 +1003,6 @@ SceneRoots:
   - {fileID: 105876783}
   - {fileID: 498936643}
   - {fileID: 691249532}
+  - {fileID: 939860869}
+  - {fileID: 793219879}
+  - {fileID: 1298192363}

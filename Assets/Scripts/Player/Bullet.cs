@@ -80,7 +80,7 @@ public class Bullet : MonoBehaviour
                 DigResult result = _terrain.Dig(position, _playerData.DigRadius, _playerData.BulletPower);
                 if (_gameSession != null)
                 {
-                    _gameSession.ApplyDigResult(result);
+                    _gameSession.ApplyDigResult(result, position);
                 }
 
                 ReturnToPool();

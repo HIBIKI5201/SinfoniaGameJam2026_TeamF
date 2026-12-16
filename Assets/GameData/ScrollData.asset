@@ -38,4 +38,5 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   _playerBottomLimitRatio: 0.667
+  _warningDistanceBlocks: 5
   _estimatedClearSeconds: 176.54883
