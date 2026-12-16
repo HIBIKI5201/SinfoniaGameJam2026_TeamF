@@ -65,6 +65,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 86ae42103ce0a164abce5dade9a05176, type: 2}
   - {fileID: 11400000, guid: 8adf142da04ac2b458a7dd3222f69f03, type: 2}
   - {fileID: 11400000, guid: a0f6ccd20397b474e937b6d874aaf41e, type: 2}
-  _stageLengthInBlocks: 900
+  _scrollData: {fileID: 11400000, guid: 239e95d971b3fba4fa6664ddfc9efd6c, type: 2}
   _pathWidth: 2
   _pathCurve: 0.03
