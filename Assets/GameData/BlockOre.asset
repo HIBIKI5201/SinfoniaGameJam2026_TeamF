@@ -16,3 +16,4 @@ MonoBehaviour:
   _durability: 1
   _color: {r: 1, g: 0.82, b: 0.2, a: 1}
   _colorVariation: 0.3
+  _scorePerCell: 10

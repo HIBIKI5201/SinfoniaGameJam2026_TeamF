@@ -18,8 +18,12 @@ public class BlockData : ScriptableObject
     [SerializeField, Range(0f, 1f), Tooltip("粒ごとの明るさのばらつき")]
     private float _colorVariation = 0.25f;
 
+    [SerializeField, Range(0, 1000), Tooltip("1粒壊したときに増えるスコア")]
+    private int _scorePerCell;
+
     public CellType Type => _type;
     public int Durability => _durability;
     public Color Color => _color;
     public float ColorVariation => _colorVariation;
+    public int ScorePerCell => _scorePerCell;
 }

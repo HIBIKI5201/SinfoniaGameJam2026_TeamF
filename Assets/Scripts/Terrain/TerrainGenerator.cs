@@ -87,10 +87,15 @@ public class TerrainGenerator : MonoBehaviour
     }
 
     /// <summary>
-    ///     その深さの地層を探す。
+    ///     その深さ（ブロック）の地層を探す。
     /// </summary>
-    private StrataData GetStrata(float depth)
+    public StrataData GetStrata(float depth)
     {
+        if (_scrollData == null || _strata == null || _strata.Length == 0)
+        {
+            return null;
+        }
+
         float depthKm = _scrollData.BlocksToDepthKm(depth);
         StrataData result = _strata[0];
         foreach (StrataData strata in _strata)

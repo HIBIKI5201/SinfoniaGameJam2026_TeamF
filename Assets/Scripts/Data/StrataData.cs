@@ -16,9 +16,13 @@ public class StrataData : ScriptableObject
     [SerializeField, Tooltip("ばらまくかたまり。重なった所は、下に書いたものが優先される")]
     private LumpSetting[] _lumps;
 
+    [SerializeField, Range(0.5f, 30f), Tooltip("この地層で敵が出る間隔（秒）")]
+    private float _enemySpawnInterval = 6f;
+
     public float StartDepthKm => _startDepthKm;
     public Color SoilTint => _soilTint;
     public LumpSetting[] Lumps => _lumps;
+    public float EnemySpawnInterval => _enemySpawnInterval;
 }
 
 /// <summary>
