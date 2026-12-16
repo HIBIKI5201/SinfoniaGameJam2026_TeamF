@@ -19,11 +19,15 @@ public class ScrollData : ScriptableObject
     [SerializeField, Tooltip("進み具合（横軸 0〜1）ごとのスクロール速度（縦軸 ブロック/秒）")]
     private AnimationCurve _speedCurve = AnimationCurve.Linear(0f, 3f, 1f, 8f);
 
+    [SerializeField, Range(0.1f, 1f), Tooltip("自機が下へ行ける限界の位置（画面の上端から測った割合）")]
+    private float _playerBottomLimitRatio = 0.667f;
+
     [SerializeField, ReadOnly, Tooltip("今の設定でクリアまでにかかる想定秒数（自動計算）")]
     private float _estimatedClearSeconds;
 
     public int StageLengthInBlocks => _stageLengthInBlocks;
     public AnimationCurve SpeedCurve => _speedCurve;
+    public float PlayerBottomLimitRatio => _playerBottomLimitRatio;
     public float EstimatedClearSeconds => _estimatedClearSeconds;
 
     private void OnValidate()

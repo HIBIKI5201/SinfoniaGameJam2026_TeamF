@@ -37,4 +37,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _playerBottomLimitRatio: 0.667
   _estimatedClearSeconds: 176.54883
