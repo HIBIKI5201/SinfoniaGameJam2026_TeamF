@@ -1,0 +1,146 @@
+using System;
+using SymphonyFramework.FermataModule;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Pool;
+
+/// <summary>
+///     Shot 入力を押している間、下向きの扇状に弾を撃つ。
+///     弾は ObjectPool で使い回す。
+/// </summary>
+public class PlayerShooter : MonoBehaviour
+{
+    [SerializeField, Tooltip("連射間隔・弾数・扇の角度などの設定")]
+    private PlayerData _playerData;
+
+    [SerializeField, Tooltip("発射する弾のプレハブ")]
+    private Bullet _bulletPrefab;
+
+    [SerializeField, Tooltip("弾が削る地形")]
+    private TerrainGrid _terrain;
+
+    [SerializeField, Tooltip("画面下端の位置を読むためのスクロール")]
+    private ScrollRig _scrollRig;
+
+    private InputAction _shotAction;
+    private ObjectPool<Bullet> _bulletPool;
+    private Action<Bullet> _releaseBulletAction;
+    private float _shotTimer;
+
+    /// <summary>いま飛んでいる弾の数。</summary>
+    public int ActiveBulletCount => _bulletPool != null ? _bulletPool.CountActive : 0;
+
+    /// <summary>プールで作られた弾の合計数（待機中を含む）。</summary>
+    public int TotalPooledBulletCount => _bulletPool != null ? _bulletPool.CountAll : 0;
+
+    private void Awake()
+    {
+        _releaseBulletAction = ReleaseBullet;
+        _bulletPool = new ObjectPool<Bullet>(
+            createFunc: CreateBullet,
+            actionOnGet: OnGetBullet,
+            actionOnRelease: OnReleaseBullet,
+            actionOnDestroy: OnDestroyBullet,
+            collectionCheck: true,
+            defaultCapacity: 30,
+            maxSize: 100);
+
+        // 最初の入力ですぐ撃てるようにしておく。
+        _shotTimer = _playerData != null ? _playerData.ShotInterval : 0f;
+    }
+
+    private void OnEnable()
+    {
+        _shotAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Shot") : null;
+        if (_shotAction != null && !_shotAction.enabled)
+        {
+            _shotAction.Enable();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        _bulletPool?.Dispose();
+    }
+
+    private void Update()
+    {
+        if (Fermata.IsPaused<IGameplayPausable>())
+        {
+            return;
+        }
+
+        if (_playerData == null || _bulletPrefab == null)
+        {
+            return;
+        }
+
+        float interval = _playerData.ShotInterval;
+        _shotTimer += Time.deltaTime;
+
+        if (_shotAction != null && _shotAction.IsPressed())
+        {
+            if (_shotTimer >= interval)
+            {
+                FireFan();
+                // 連射中は余った時間を繰り越して、フレームレートで遅くならないようにする。
+                _shotTimer = Mathf.Min(_shotTimer - interval, interval);
+            }
+        }
+        else if (_shotTimer > interval)
+        {
+            // 撃っていない間は、次にすぐ撃てる上限で止める。
+            _shotTimer = interval;
+        }
+    }
+
+    private void FireFan()
+    {
+        int bulletCount = _playerData.BulletCount;
+        float spreadAngle = _playerData.SpreadAngle;
+        float spawnWidth = _playerData.ShotSpawnWidth;
+        Vector2 center = transform.position;
+
+        for (int i = 0; i < bulletCount; i++)
+        {
+            float t = bulletCount == 1 ? 0.5f : (float)i / (bulletCount - 1);
+            float angle = Mathf.Lerp(-spreadAngle * 0.5f, spreadAngle * 0.5f, t);
+            float offsetX = bulletCount == 1 ? 0f : Mathf.Lerp(-spawnWidth * 0.5f, spawnWidth * 0.5f, t);
+
+            float radians = angle * Mathf.Deg2Rad;
+            Vector2 direction = new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians));
+            Vector2 origin = new Vector2(center.x + offsetX, center.y);
+
+            Bullet bullet = _bulletPool.Get();
+            bullet.Launch(origin, direction, _playerData, _terrain, _scrollRig, _releaseBulletAction);
+        }
+    }
+
+    private Bullet CreateBullet()
+    {
+        return Instantiate(_bulletPrefab);
+    }
+
+    private void OnGetBullet(Bullet bullet)
+    {
+        bullet.gameObject.SetActive(true);
+    }
+
+    private void OnReleaseBullet(Bullet bullet)
+    {
+        bullet.gameObject.SetActive(false);
+    }
+
+    private void OnDestroyBullet(Bullet bullet)
+    {
+        if (bullet != null)
+        {
+            Destroy(bullet.gameObject);
+        }
+    }
+
+    private void ReleaseBullet(Bullet bullet)
+    {
+        _bulletPool.Release(bullet);
+    }
+}
