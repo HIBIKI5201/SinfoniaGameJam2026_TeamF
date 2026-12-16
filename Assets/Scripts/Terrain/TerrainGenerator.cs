@@ -14,8 +14,8 @@ public class TerrainGenerator : MonoBehaviour
     [SerializeField, Tooltip("地層。浅い順に並べる")]
     private StrataData[] _strata;
 
-    [SerializeField, Range(100, 2000), Tooltip("地表から中心までのブロック数")]
-    private int _stageLengthInBlocks = 900;
+    [SerializeField, Tooltip("ステージの長さなどのスクロール設定")]
+    private ScrollData _scrollData;
 
     [SerializeField, Range(1f, 6f), Tooltip("必ず通れる道の幅（ブロック）")]
     private float _pathWidth = 2f;
@@ -68,11 +68,30 @@ public class TerrainGenerator : MonoBehaviour
     }
 
     /// <summary>
+    ///     指定した地層を確認しやすい区切り番号を返す（テスト用）。
+    /// </summary>
+    public int GetSampleChunkNumber(int strataIndex)
+    {
+        if (_scrollData == null || _strata == null || _strata.Length == 0 || strataIndex <= 0)
+        {
+            return 0;
+        }
+
+        int index = Mathf.Clamp(strataIndex, 0, _strata.Length - 1);
+        float startKm = _strata[index].StartDepthKm;
+        float endKm = index + 1 < _strata.Length
+            ? _strata[index + 1].StartDepthKm
+            : ScrollData.GoalDepthKm;
+        float sampleBlocks = _scrollData.DepthKmToBlocks((startKm + endKm) * 0.5f);
+        return Mathf.FloorToInt(sampleBlocks / TerrainGrid.ChunkHeightInBlocks);
+    }
+
+    /// <summary>
     ///     その深さの地層を探す。
     /// </summary>
     private StrataData GetStrata(float depth)
     {
-        float depthKm = depth / _stageLengthInBlocks * 6400f;
+        float depthKm = _scrollData.BlocksToDepthKm(depth);
         StrataData result = _strata[0];
         foreach (StrataData strata in _strata)
         {
