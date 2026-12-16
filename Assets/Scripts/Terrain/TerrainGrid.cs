@@ -109,6 +109,19 @@ public class TerrainGrid : MonoBehaviour
     /// </summary>
     public bool IsAreaSolid(Vector2 center, Vector2 size)
     {
+        return HasCellInArea(center, size, onlyUnbreakable: false);
+    }
+
+    /// <summary>
+    ///     四角の範囲に、壊せない粒（左右の壁を含む）が1つでもあるかを調べる。
+    /// </summary>
+    public bool HasUnbreakableInArea(Vector2 center, Vector2 size)
+    {
+        return HasCellInArea(center, size, onlyUnbreakable: true);
+    }
+
+    private bool HasCellInArea(Vector2 center, Vector2 size, bool onlyUnbreakable)
+    {
         // 行は下へ向かって増えるので、四角の左上がいちばん小さい番号になる。
         Vector2 topLeft = ToCellPosition(center + new Vector2(-size.x, size.y) / 2f);
         Vector2 bottomRight = ToCellPosition(center + new Vector2(size.x, -size.y) / 2f);
@@ -122,7 +135,15 @@ public class TerrainGrid : MonoBehaviour
         {
             for (int column = firstColumn; column <= lastColumn; column++)
             {
-                if (GetCell(column, row) != CellType.Empty)
+                CellType cell = GetCell(column, row);
+                if (onlyUnbreakable)
+                {
+                    if (cell == CellType.Unbreakable)
+                    {
+                        return true;
+                    }
+                }
+                else if (cell != CellType.Empty)
                 {
                     return true;
                 }

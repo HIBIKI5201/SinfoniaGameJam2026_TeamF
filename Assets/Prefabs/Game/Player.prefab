@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 5822277396467590483}
   - component: {fileID: 1005792522512711135}
   - component: {fileID: 5869742859045221703}
+  - component: {fileID: 4263973476449294573}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -144,6 +145,7 @@ MonoBehaviour:
   _scrollData: {fileID: 11400000, guid: 239e95d971b3fba4fa6664ddfc9efd6c, type: 2}
   _terrain: {fileID: 0}
   _scrollRig: {fileID: 0}
+  _playerDash: {fileID: 4263973476449294573}
 --- !u!114 &118779814240758490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,4 +251,21 @@ MonoBehaviour:
   _playerData: {fileID: 11400000, guid: 0bb316de8976338498399d01d4d5a526, type: 2}
   _spriteRenderer: {fileID: 7027252533873888440}
   _hitBoxCollider: {fileID: 5822277396467590483}
+  _gameSession: {fileID: 0}
+  _playerDash: {fileID: 4263973476449294573}
+--- !u!114 &4263973476449294573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3219075336184285150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 985a558a848af16429534f692414382c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
+  _playerData: {fileID: 11400000, guid: 0bb316de8976338498399d01d4d5a526, type: 2}
+  _playerMover: {fileID: 69355551127540726}
+  _terrain: {fileID: 0}
   _gameSession: {fileID: 0}
