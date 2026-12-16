@@ -42,6 +42,9 @@ public class GameSession : MonoBehaviour
     [SerializeField, Tooltip("自機のHP")]
     private PlayerHealth _playerHealth;
 
+    [SerializeField, Tooltip("自機のダッシュ")]
+    private PlayerDash _playerDash;
+
     [SerializeField, Tooltip("敵の出現管理")]
     private EnemySpawner _enemySpawner;
 
@@ -53,8 +56,7 @@ public class GameSession : MonoBehaviour
 
     private int _score;
     private int _oreLumpProgress;
-    private bool _isEnded;
-    private bool _isClear;
+    private GameEndReason _endReason = GameEndReason.None;
     private float _endWaitTimer;
     private bool _hasRequestedResult;
 
@@ -73,14 +75,26 @@ public class GameSession : MonoBehaviour
     /// <summary>最大HP。</summary>
     public int MaxHp => _playerHealth != null ? _playerHealth.MaxHp : 0;
 
+    /// <summary>ダッシュのクールタイムのたまり具合（0〜1。1 で使える）。</summary>
+    public float DashCooldownProgress => _playerDash != null ? _playerDash.CooldownProgress : 0f;
+
+    /// <summary>ダッシュのクールタイムの残り秒数。</summary>
+    public float DashCooldownRemaining => _playerDash != null ? _playerDash.CooldownRemaining : 0f;
+
+    /// <summary>いまダッシュを使えるか。</summary>
+    public bool CanDash => _playerDash != null && _playerDash.CanDash;
+
+    /// <summary>プレイが終わった理由。終了前は None。</summary>
+    public GameEndReason EndReason => _endReason;
+
     /// <summary>プレイが終了したか（クリア・ゲームオーバー共通）。</summary>
-    public bool IsEnded => _isEnded;
+    public bool IsEnded => _endReason != GameEndReason.None;
 
     /// <summary>地球の中心に到達してクリアしたか。</summary>
-    public bool IsClear => _isClear;
+    public bool IsClear => _endReason == GameEndReason.Clear;
 
     /// <summary>ゲームオーバーになったか。</summary>
-    public bool IsGameOver => _isEnded && !_isClear;
+    public bool IsGameOver => IsEnded && !IsClear;
 
     /// <summary>シーン内の ScrollRig。</summary>
     public ScrollRig ScrollRig => _scrollRig;
@@ -90,6 +104,9 @@ public class GameSession : MonoBehaviour
 
     /// <summary>シーン内の PlayerHealth。</summary>
     public PlayerHealth PlayerHealth => _playerHealth;
+
+    /// <summary>シーン内の PlayerDash。</summary>
+    public PlayerDash PlayerDash => _playerDash;
 
     private void Awake()
     {
@@ -108,7 +125,7 @@ public class GameSession : MonoBehaviour
             return;
         }
 
-        if (_isEnded)
+        if (IsEnded)
         {
             UpdateEndTransition();
             return;
@@ -116,25 +133,31 @@ public class GameSession : MonoBehaviour
 
         if (_scrollData != null && _playerMover != null && _playerMover.MaxDepthBlocks >= _scrollData.StageLengthInBlocks)
         {
-            EndGame(isClear: true);
+            EndGame(GameEndReason.Clear);
             return;
         }
 
         bool reachedTop = _scrollRig != null && _playerMover != null && _playerMover.HitBoxTopY >= _scrollRig.ScreenTopY;
-        bool isDead = _playerHealth != null && _playerHealth.IsDead;
-        if (reachedTop || isDead)
+        if (reachedTop)
         {
-            EndGame(isClear: false);
+            EndGame(GameEndReason.Deadline);
+            return;
+        }
+
+        bool isDead = _playerHealth != null && _playerHealth.IsDead;
+        if (isDead)
+        {
+            EndGame(GameEndReason.OutOfHp);
         }
     }
 
     /// <summary>
-    ///     地面を削った結果から、スコアと鉱石によるHP回復を反映する。
-    ///     弾が削ったときと、敵の爆発で削ったときだけ呼ぶ。
+    ///     地面を削った結果から、スコア・HP回復・ダッシュのクールタイム短縮を反映する。
+    ///     弾、敵の爆発、ダッシュで削ったときだけ呼ぶ。
     /// </summary>
     public void ApplyDigResult(DigResult result)
     {
-        if (_isEnded)
+        if (IsEnded)
         {
             return;
         }
@@ -160,15 +183,24 @@ public class GameSession : MonoBehaviour
             _score += gainedScore;
         }
 
-        if (result.OreLumpCount > 0 && _playerData != null && _playerHealth != null)
+        if (result.OreLumpCount > 0 && _playerData != null)
         {
-            _oreLumpProgress += result.OreLumpCount;
-            int requiredLumps = _playerData.OreLumpsPerHeal;
-            if (requiredLumps > 0 && _oreLumpProgress >= requiredLumps)
+            if (_playerHealth != null)
             {
-                int healAmount = _oreLumpProgress / requiredLumps;
-                _oreLumpProgress %= requiredLumps;
-                _playerHealth.Heal(healAmount);
+                _oreLumpProgress += result.OreLumpCount;
+                int requiredLumps = _playerData.OreLumpsPerHeal;
+                if (requiredLumps > 0 && _oreLumpProgress >= requiredLumps)
+                {
+                    int healAmount = _oreLumpProgress / requiredLumps;
+                    _oreLumpProgress %= requiredLumps;
+                    _playerHealth.Heal(healAmount);
+                }
+            }
+
+            if (_playerDash != null)
+            {
+                float reduction = result.OreLumpCount * _playerData.DashCooldownReductionPerOreLump;
+                _playerDash.ReduceCooldown(reduction);
             }
         }
     }
@@ -178,7 +210,7 @@ public class GameSession : MonoBehaviour
     /// </summary>
     public void AddScore(int points)
     {
-        if (_isEnded || points <= 0)
+        if (IsEnded || points <= 0)
         {
             return;
         }
@@ -186,15 +218,14 @@ public class GameSession : MonoBehaviour
         _score += points;
     }
 
-    private void EndGame(bool isClear)
+    private void EndGame(GameEndReason reason)
     {
-        if (_isEnded)
+        if (IsEnded || reason == GameEndReason.None)
         {
             return;
         }
 
-        _isEnded = true;
-        _isClear = isClear;
+        _endReason = reason;
         _endWaitTimer = 0f;
         _hasRequestedResult = false;
 
@@ -206,6 +237,12 @@ public class GameSession : MonoBehaviour
         if (_playerMover != null)
         {
             _playerMover.enabled = false;
+        }
+
+        if (_playerDash != null)
+        {
+            _playerDash.StopDash();
+            _playerDash.enabled = false;
         }
 
         if (_playerShooter != null)
@@ -225,9 +262,16 @@ public class GameSession : MonoBehaviour
 
         PlayResult.Score = _score;
         PlayResult.DepthKm = DepthKm;
-        PlayResult.IsClear = _isClear;
+        PlayResult.IsClear = IsClear;
+        PlayResult.EndReason = _endReason;
 
-        string label = _isClear ? "クリア" : "ゲームオーバー";
+        string label = reason switch
+        {
+            GameEndReason.Clear => "クリア",
+            GameEndReason.Deadline => "ゲームオーバー（提出期限切れ）",
+            GameEndReason.OutOfHp => "ゲームオーバー（HP切れ）",
+            _ => "終了",
+        };
         Debug.Log($"{label}：スコア {_score} / 到達深さ {DepthKm:F1} km（{DepthBlocks:F1} ブロック）");
     }
 
@@ -235,7 +279,7 @@ public class GameSession : MonoBehaviour
     {
         _endWaitTimer += Time.deltaTime;
 
-        if (_isClear && _clearFlashRenderer != null)
+        if (IsClear && _clearFlashRenderer != null)
         {
             Color color = _clearFlashRenderer.color;
             color.a = Mathf.Clamp01(_endWaitTimer / EndTransitionDuration);

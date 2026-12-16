@@ -21,6 +21,9 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField, Tooltip("ゲーム終了後にHPを変えないための参照")]
     private GameSession _gameSession;
 
+    [SerializeField, Tooltip("ダッシュの無敵状態を読むための参照")]
+    private PlayerDash _playerDash;
+
     private int _currentHp;
     private float _invincibleRemaining;
     private float _blinkTimer;
@@ -31,8 +34,11 @@ public class PlayerHealth : MonoBehaviour
     /// <summary>最大HP。</summary>
     public int MaxHp => _playerData != null ? _playerData.MaxHp : 0;
 
-    /// <summary>いま無敵中か。</summary>
-    public bool IsInvincible => _invincibleRemaining > 0f;
+    /// <summary>いま無敵中か（被弾後の無敵、またはダッシュの無敵）。</summary>
+    public bool IsInvincible => _invincibleRemaining > 0f || (_playerDash != null && _playerDash.IsDashInvincible);
+
+    /// <summary>被弾後の無敵時間が残っているか。</summary>
+    public bool IsDamageInvincible => _invincibleRemaining > 0f;
 
     /// <summary>HP が 0 になったか。</summary>
     public bool IsDead => _currentHp <= 0;
@@ -47,6 +53,11 @@ public class PlayerHealth : MonoBehaviour
         if (_hitBoxCollider == null)
         {
             _hitBoxCollider = GetComponent<BoxCollider2D>();
+        }
+
+        if (_playerDash == null)
+        {
+            _playerDash = GetComponent<PlayerDash>();
         }
 
         _currentHp = MaxHp;

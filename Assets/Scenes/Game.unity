@@ -151,6 +151,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 4263973476449294573, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _terrain
+      value: 
+      objectReference: {fileID: 193478787}
+    - target: {fileID: 4263973476449294573, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _gameSession
+      value: 
+      objectReference: {fileID: 498936642}
     - target: {fileID: 5869742859045221703, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: _gameSession
       value: 
@@ -233,6 +241,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68d658db0101993489e088fa26531343, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+--- !u!114 &105876787 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4263973476449294573, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+  m_PrefabInstance: {fileID: 105876783}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 985a558a848af16429534f692414382c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
 --- !u!1001 &193478786
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -350,6 +369,7 @@ MonoBehaviour:
   _playerMover: {fileID: 105876785}
   _playerShooter: {fileID: 105876784}
   _playerHealth: {fileID: 105876786}
+  _playerDash: {fileID: 105876787}
   _enemySpawner: {fileID: 691249531}
   _terrain: {fileID: 193478787}
   _clearFlashRenderer: {fileID: 1838631158}

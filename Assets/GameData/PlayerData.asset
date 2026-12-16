@@ -24,3 +24,10 @@ MonoBehaviour:
   _bulletSpeed: 25
   _bulletPower: 1
   _digRadius: 0.7
+  _dashDistance: 4
+  _dashDuration: 0.15
+  _dashDigWidth: 2
+  _dashDigPower: 10
+  _dashInvincibleDuration: 0.2
+  _dashCooldown: 3
+  _dashCooldownReductionPerOreLump: 0.5

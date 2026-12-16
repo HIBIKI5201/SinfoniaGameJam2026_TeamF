@@ -26,6 +26,9 @@ public static class PlayResult
     /// <summary>地球の中心（ゴール）に到達してクリアしたか。</summary>
     public static bool IsClear { get; set; }
 
+    /// <summary>プレイが終わった理由。</summary>
+    public static GameEndReason EndReason { get; set; }
+
     /// <summary>
     ///     前のプレイの結果を消す。プレイを始めるときに呼ぶ。
     /// </summary>
@@ -36,5 +39,6 @@ public static class PlayResult
         Score = 0;
         DepthKm = 0f;
         IsClear = false;
+        EndReason = GameEndReason.None;
     }
 }

@@ -11,6 +11,9 @@ public class PlayerMover : MonoBehaviour
     // 1回の判定で動かす最大の距離（ブロック）。0.1ブロック以下にしてすり抜けを防ぐ。
     private const float MaxMoveStep = 0.05f;
 
+    // ダッシュ開始時に、下の限界までの残りがこれ未満なら下方向には動けないとみなす（ブロック）。
+    private const float MinBottomLimitMarginForDashStart = 0.5f;
+
     [SerializeField, Tooltip("移動速度と当たり判定の大きさの設定")]
     private PlayerData _playerData;
 
@@ -22,6 +25,9 @@ public class PlayerMover : MonoBehaviour
 
     [SerializeField, Tooltip("下へ行ける限界の位置を読むためのスクロール")]
     private ScrollRig _scrollRig;
+
+    [SerializeField, Tooltip("ダッシュ中は通常移動を止めるための参照")]
+    private PlayerDash _playerDash;
 
     private InputAction _moveAction;
     private float _maxDepthBlocks;
@@ -44,6 +50,11 @@ public class PlayerMover : MonoBehaviour
 
     private void Awake()
     {
+        if (_playerDash == null)
+        {
+            _playerDash = GetComponent<PlayerDash>();
+        }
+
         UpdateMaxDepth();
     }
 
@@ -68,11 +79,92 @@ public class PlayerMover : MonoBehaviour
             return;
         }
 
+        if (_playerDash != null && _playerDash.IsBlockingNormalMove)
+        {
+            return;
+        }
+
         Vector2 input = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
         // 斜め入力で長さが 1 を超えないようにし、斜めでも速くならないようにする。
         Vector2 direction = Vector2.ClampMagnitude(input, 1f);
         Vector2 delta = direction * (_playerData.MoveSpeed * Time.deltaTime);
 
+        MoveBy(delta);
+    }
+
+    /// <summary>
+    ///     指定した移動量だけ、下の限界と地面の当たり判定を守って動かす。
+    ///     実際に動いた量を返し、いちばん深い位置の記録も更新する。
+    /// </summary>
+    public Vector2 MoveBy(Vector2 delta)
+    {
+        if (_playerData == null)
+        {
+            return Vector2.zero;
+        }
+
+        delta = ClampDeltaToBottomLimit(delta);
+
+        Vector2 before = transform.position;
+        Vector2 hitSize = new Vector2(_playerData.HitBoxSize, _playerData.HitBoxSize);
+        MoveAxis(Vector2.right, delta.x, hitSize);
+        MoveAxis(Vector2.up, delta.y, hitSize);
+
+        UpdateMaxDepth();
+        return (Vector2)transform.position - before;
+    }
+
+    /// <summary>
+    ///     壊せるブロックを壊しながら進むとき、指定した向きへ少しでも動けるかを調べる。
+    ///     壊せないブロック・左右の壁・下の限界のすべてに止められるときだけ false を返す。
+    /// </summary>
+    public bool CanStartMoveThroughBreakables(Vector2 direction)
+    {
+        if (_playerData == null)
+        {
+            return false;
+        }
+
+        Vector2 position = transform.position;
+        Vector2 hitSize = new Vector2(_playerData.HitBoxSize, _playerData.HitBoxSize);
+
+        if (Mathf.Abs(direction.x) > 0.001f)
+        {
+            float stepX = Mathf.Sign(direction.x) * MaxMoveStep;
+            Vector2 nextX = position + new Vector2(stepX, 0f);
+            if (_terrain == null || !_terrain.HasUnbreakableInArea(nextX, hitSize))
+            {
+                return true;
+            }
+        }
+
+        if (Mathf.Abs(direction.y) > 0.001f)
+        {
+            if (direction.y < 0f && _scrollRig != null)
+            {
+                float remainingToBottomLimit = position.y - _scrollRig.PlayerBottomLimitY;
+                if (remainingToBottomLimit < MinBottomLimitMarginForDashStart)
+                {
+                    return false;
+                }
+            }
+
+            float stepY = ClampDeltaToBottomLimit(new Vector2(0f, Mathf.Sign(direction.y) * MaxMoveStep)).y;
+            if (Mathf.Abs(stepY) > 0.001f)
+            {
+                Vector2 nextY = position + new Vector2(0f, stepY);
+                if (_terrain == null || !_terrain.HasUnbreakableInArea(nextY, hitSize))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private Vector2 ClampDeltaToBottomLimit(Vector2 delta)
+    {
         if (_scrollRig != null && delta.y < 0f)
         {
             float limitY = _scrollRig.PlayerBottomLimitY;
@@ -87,11 +179,7 @@ public class PlayerMover : MonoBehaviour
             }
         }
 
-        Vector2 hitSize = new Vector2(_playerData.HitBoxSize, _playerData.HitBoxSize);
-        MoveAxis(Vector2.right, delta.x, hitSize);
-        MoveAxis(Vector2.up, delta.y, hitSize);
-
-        UpdateMaxDepth();
+        return delta;
     }
 
     /// <summary>

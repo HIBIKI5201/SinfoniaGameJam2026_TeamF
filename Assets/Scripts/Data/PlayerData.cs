@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-///     自機の移動とショットの設定。
+///     自機の体力・移動・ショット・ダッシュの設定。
 /// </summary>
 [CreateAssetMenu(fileName = "PlayerData", menuName = "DEEP BURST/自機")]
 public class PlayerData : ScriptableObject
@@ -45,6 +45,28 @@ public class PlayerData : ScriptableObject
     [SerializeField, Range(0.1f, 3f), Tooltip("弾1発で削る円の半径（ブロック）")]
     private float _digRadius = 0.7f;
 
+    [Header("ダッシュ")]
+    [SerializeField, Range(0.5f, 15f), Tooltip("1回のダッシュで進む距離（ブロック）")]
+    private float _dashDistance = 4f;
+
+    [SerializeField, Range(0.05f, 1f), Tooltip("ダッシュにかかる時間（秒）")]
+    private float _dashDuration = 0.15f;
+
+    [SerializeField, Range(0.5f, 6f), Tooltip("ダッシュで掘る幅（ブロック）")]
+    private float _dashDigWidth = 2f;
+
+    [SerializeField, Range(1, 50), Tooltip("ダッシュで掘る威力（岩を1回で壊すための値）")]
+    private int _dashDigPower = 10;
+
+    [SerializeField, Range(0f, 3f), Tooltip("ダッシュ開始からの無敵時間（秒）")]
+    private float _dashInvincibleDuration = 0.2f;
+
+    [SerializeField, Range(0.1f, 30f), Tooltip("ダッシュのクールタイム（秒・ダッシュ開始から数える）")]
+    private float _dashCooldown = 3f;
+
+    [SerializeField, Range(0f, 10f), Tooltip("鉱石のかたまり1個で縮むクールタイム（秒）")]
+    private float _dashCooldownReductionPerOreLump = 0.5f;
+
     public int MaxHp => _maxHp;
     public float InvincibleDuration => _invincibleDuration;
     public int OreLumpsPerHeal => _oreLumpsPerHeal;
@@ -57,4 +79,11 @@ public class PlayerData : ScriptableObject
     public float BulletSpeed => _bulletSpeed;
     public int BulletPower => _bulletPower;
     public float DigRadius => _digRadius;
+    public float DashDistance => _dashDistance;
+    public float DashDuration => _dashDuration;
+    public float DashDigWidth => _dashDigWidth;
+    public int DashDigPower => _dashDigPower;
+    public float DashInvincibleDuration => _dashInvincibleDuration;
+    public float DashCooldown => _dashCooldown;
+    public float DashCooldownReductionPerOreLump => _dashCooldownReductionPerOreLump;
 }
