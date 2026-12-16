@@ -68,6 +68,25 @@ public class TerrainGenerator : MonoBehaviour
     }
 
     /// <summary>
+    ///     指定した地層を確認しやすい区切り番号を返す（テスト用）。
+    /// </summary>
+    public int GetSampleChunkNumber(int strataIndex)
+    {
+        if (_scrollData == null || _strata == null || _strata.Length == 0 || strataIndex <= 0)
+        {
+            return 0;
+        }
+
+        int index = Mathf.Clamp(strataIndex, 0, _strata.Length - 1);
+        float startKm = _strata[index].StartDepthKm;
+        float endKm = index + 1 < _strata.Length
+            ? _strata[index + 1].StartDepthKm
+            : ScrollData.GoalDepthKm;
+        float sampleBlocks = _scrollData.DepthKmToBlocks((startKm + endKm) * 0.5f);
+        return Mathf.FloorToInt(sampleBlocks / TerrainGrid.ChunkHeightInBlocks);
+    }
+
+    /// <summary>
     ///     その深さの地層を探す。
     /// </summary>
     private StrataData GetStrata(float depth)

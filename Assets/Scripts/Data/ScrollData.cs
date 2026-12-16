@@ -59,6 +59,14 @@ public class ScrollData : ScriptableObject
     }
 
     /// <summary>
+    ///     深さ（km）をブロック数に直す。
+    /// </summary>
+    public float DepthKmToBlocks(float depthKm)
+    {
+        return Mathf.Max(0f, depthKm) / GoalDepthKm * _stageLengthInBlocks;
+    }
+
+    /// <summary>
     ///     ステージを細かく区切って、各区間の「距離 ÷ 速さ」を足し合わせて想定秒数を求める。
     /// </summary>
     private float CalculateEstimatedClearSeconds()

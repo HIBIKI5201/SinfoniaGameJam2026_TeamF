@@ -25,9 +25,8 @@ public class TerrainDigTest : MonoBehaviour
     [SerializeField, Range(0, 200), Tooltip("自動で削る回数（1秒あたり）")]
     private int _autoDigsPerSecond = 40;
 
-    // 土・岩盤・マントルの、それぞれ途中にある区切りの番号。
-    private readonly int[] _firstChunkNumbers = { 0, 40, 85 };
     private readonly string[] _strataNames = { "土", "岩盤", "マントル" };
+    private TerrainGenerator _generator;
     private int _strataIndex;
 
     private int _oreCount;
@@ -37,6 +36,14 @@ public class TerrainDigTest : MonoBehaviour
     private float _autoDigCount;
     private bool _isAutoDigging;
     private float _averageFrameTime;
+
+    private void Awake()
+    {
+        if (_terrain != null)
+        {
+            _generator = _terrain.GetComponent<TerrainGenerator>();
+        }
+    }
 
     private void Update()
     {
@@ -71,10 +78,11 @@ public class TerrainDigTest : MonoBehaviour
     private void ShowStrata(int index)
     {
         _strataIndex = index;
-        _terrain.Rebuild(_firstChunkNumbers[index]);
+        int firstChunkNumber = _generator != null ? _generator.GetSampleChunkNumber(index) : 0;
+        _terrain.Rebuild(firstChunkNumber);
 
         // 作り直した地面の上の端が、画面の上のほうに来るようにする。
-        float surface = -_firstChunkNumbers[index] * TerrainGrid.ChunkHeightInBlocks;
+        float surface = -firstChunkNumber * TerrainGrid.ChunkHeightInBlocks;
         _camera.transform.position = new Vector3(0f, surface - 7f, -10f);
     }
 

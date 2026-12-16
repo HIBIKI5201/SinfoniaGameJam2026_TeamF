@@ -49,11 +49,13 @@ public class ScrollRig : MonoBehaviour
     {
         if (Fermata.IsPaused<IGameplayPausable>())
         {
+            _currentSpeed = 0f;
             return;
         }
 
         if (_scrollData == null)
         {
+            _currentSpeed = 0f;
             return;
         }
 
