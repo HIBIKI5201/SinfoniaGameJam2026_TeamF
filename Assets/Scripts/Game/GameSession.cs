@@ -67,11 +67,27 @@ public class GameSession : MonoBehaviour
     [SerializeField, Range(0.1f, 3f), Tooltip("クリア時に画面が白くなるのにかける秒数")]
     private float _clearWhiteFadeDuration = 1f;
 
+    [Header("開始カウントダウン")]
+    [SerializeField, Range(0, 5), Tooltip("開始前にいくつから数えるか。0 ならカウントダウンなしですぐ始まる")]
+    private int _countdownFrom = 3;
+
+    [SerializeField, Range(0.2f, 2f), Tooltip("数字1つにかける秒数（消えたあとの溜めも含む）")]
+    private float _countdownStepDuration = 1f;
+
     private int _score;
     private int _oreLumpProgress;
     private GameEndReason _endReason = GameEndReason.None;
     private float _endWaitTimer;
     private bool _hasRequestedResult;
+    private bool _isStarted;
+    private int _countdownNumber;
+    private float _countdownTimer;
+
+    /// <summary>カウントダウンが終わって、プレイが始まったか。</summary>
+    public bool IsStarted => _isStarted;
+
+    /// <summary>いま出す数字（3、2、1）。始まったあとは 0。</summary>
+    public int CountdownNumber => _isStarted ? 0 : _countdownNumber;
 
     /// <summary>現在のスコア。</summary>
     public int Score => _score;
@@ -129,6 +145,20 @@ public class GameSession : MonoBehaviour
             color.a = 0f;
             _clearFlashRenderer.color = color;
         }
+
+        if (_countdownFrom <= 0)
+        {
+            _isStarted = true;
+            _countdownNumber = 0;
+            SetGameplayComponentsEnabled(true);
+        }
+        else
+        {
+            _isStarted = false;
+            _countdownNumber = _countdownFrom;
+            _countdownTimer = _countdownStepDuration;
+            SetGameplayComponentsEnabled(false);
+        }
     }
 
     private void Update()
@@ -141,6 +171,12 @@ public class GameSession : MonoBehaviour
         if (IsEnded)
         {
             UpdateEndTransition();
+            return;
+        }
+
+        if (!_isStarted)
+        {
+            UpdateCountdown();
             return;
         }
 
@@ -170,7 +206,7 @@ public class GameSession : MonoBehaviour
     /// </summary>
     public void ApplyDigResult(DigResult result, Vector2 position)
     {
-        if (IsEnded)
+        if (!IsStarted || IsEnded)
         {
             return;
         }
@@ -248,7 +284,7 @@ public class GameSession : MonoBehaviour
     /// </summary>
     public void AddScore(int points)
     {
-        if (IsEnded || points <= 0)
+        if (!IsStarted || IsEnded || points <= 0)
         {
             return;
         }
@@ -267,31 +303,12 @@ public class GameSession : MonoBehaviour
         _endWaitTimer = 0f;
         _hasRequestedResult = false;
 
-        if (_scrollRig != null)
-        {
-            _scrollRig.enabled = false;
-        }
-
-        if (_playerMover != null)
-        {
-            _playerMover.enabled = false;
-        }
-
         if (_playerDash != null)
         {
             _playerDash.StopDash();
-            _playerDash.enabled = false;
         }
 
-        if (_playerShooter != null)
-        {
-            _playerShooter.enabled = false;
-        }
-
-        if (_enemySpawner != null)
-        {
-            _enemySpawner.enabled = false;
-        }
+        SetGameplayComponentsEnabled(false);
 
         if (_terrain != null)
         {
@@ -353,6 +370,52 @@ public class GameSession : MonoBehaviour
         {
             _hasRequestedResult = true;
             _ = Attacca.LoadAsync(ResultSceneName, mode: LoadSceneMode.Single);
+        }
+    }
+
+    private void UpdateCountdown()
+    {
+        _countdownTimer -= Time.deltaTime;
+        while (_countdownTimer <= 0f)
+        {
+            _countdownNumber--;
+            if (_countdownNumber <= 0)
+            {
+                _countdownNumber = 0;
+                _isStarted = true;
+                SetGameplayComponentsEnabled(true);
+                return;
+            }
+
+            _countdownTimer += _countdownStepDuration;
+        }
+    }
+
+    private void SetGameplayComponentsEnabled(bool enabled)
+    {
+        if (_scrollRig != null)
+        {
+            _scrollRig.enabled = enabled;
+        }
+
+        if (_playerMover != null)
+        {
+            _playerMover.enabled = enabled;
+        }
+
+        if (_playerDash != null)
+        {
+            _playerDash.enabled = enabled;
+        }
+
+        if (_playerShooter != null)
+        {
+            _playerShooter.enabled = enabled;
+        }
+
+        if (_enemySpawner != null)
+        {
+            _enemySpawner.enabled = enabled;
         }
     }
 }
