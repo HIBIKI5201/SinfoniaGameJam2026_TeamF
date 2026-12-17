@@ -114,6 +114,15 @@ public class PlayerMover : MonoBehaviour
         MoveBy(delta);
     }
 
+    private void LateUpdate()
+    {
+        // 自機の位置でスクロールが速くなる。ダッシュ中も含めて、動いたあとの位置を毎フレーム渡す。
+        if (_scrollRig != null)
+        {
+            _scrollRig.SetPlayerY(transform.position.y);
+        }
+    }
+
     /// <summary>
     ///     指定した移動量だけ、下の限界と地面の当たり判定を守って動かす。
     ///     実際に動いた量を返し、いちばん深い位置の記録も更新する。
