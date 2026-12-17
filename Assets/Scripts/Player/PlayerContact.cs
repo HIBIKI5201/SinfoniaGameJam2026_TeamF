@@ -2,14 +2,14 @@ using SymphonyFramework.FermataModule;
 using UnityEngine;
 
 /// <summary>
-///     自機のHP・被弾後の無敵時間・点滅・回復を管理する。
+///     自機が敵に触れたときの罰（減速・ためた鉱石の消失・演出・無敵時間と点滅）を管理する。
 /// </summary>
-public class PlayerHealth : MonoBehaviour
+public class PlayerContact : MonoBehaviour
 {
     // 無敵中に点滅を切り替える間隔（秒）。
     private const float BlinkInterval = 0.08f;
 
-    [SerializeField, Tooltip("最大HPや無敵時間、当たり判定の大きさの設定")]
+    [SerializeField, Tooltip("無敵時間・減速・当たり判定の大きさ・演出の設定")]
     private PlayerData _playerData;
 
     [SerializeField, Tooltip("無敵中に点滅させる見た目")]
@@ -18,33 +18,41 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField, Tooltip("敵との当たり判定に使うトリガー（大きさを PlayerData に合わせる）")]
     private BoxCollider2D _hitBoxCollider;
 
-    [SerializeField, Tooltip("ゲーム終了後にHPを変えないための参照")]
+    [SerializeField, Tooltip("プレイ中かを調べる進行管理")]
     private GameSession _gameSession;
 
     [SerializeField, Tooltip("ダッシュの無敵状態を読むための参照")]
     private PlayerDash _playerDash;
 
-    [SerializeField, Tooltip("被弾の演出を再生する演出プレイヤー")]
+    [SerializeField, Tooltip("敵に触れたときにためた鉱石を 0 にする成長管理")]
+    private PlayerGrowth _playerGrowth;
+
+    [SerializeField, Tooltip("敵に触れたときの演出を再生する演出プレイヤー")]
     private FeedbackPlayer _feedbackPlayer;
 
-    private int _currentHp;
     private float _invincibleRemaining;
+    private float _slowRemaining;
     private float _blinkTimer;
 
-    /// <summary>現在のHP。</summary>
-    public int CurrentHp => _currentHp;
-
-    /// <summary>最大HP。</summary>
-    public int MaxHp => _playerData != null ? _playerData.MaxHp : 0;
-
-    /// <summary>いま無敵中か（被弾後の無敵、またはダッシュの無敵）。</summary>
+    /// <summary>いま無敵中か（接触後の無敵、またはダッシュの無敵）。</summary>
     public bool IsInvincible => _invincibleRemaining > 0f || (_playerDash != null && _playerDash.IsDashInvincible);
 
-    /// <summary>被弾後の無敵時間が残っているか。</summary>
-    public bool IsDamageInvincible => _invincibleRemaining > 0f;
+    /// <summary>敵に触れたあとの無敵時間が残っているか。</summary>
+    public bool IsContactInvincible => _invincibleRemaining > 0f;
 
-    /// <summary>HP が 0 になったか。</summary>
-    public bool IsDead => _currentHp <= 0;
+    /// <summary>敵に触れたあとの無敵の残り時間（秒）。</summary>
+    public float InvincibleRemaining => _invincibleRemaining;
+
+    /// <summary>敵に触れて減速しているか。</summary>
+    public bool IsSlowed => _slowRemaining > 0f;
+
+    /// <summary>減速の残り時間（秒）。</summary>
+    public float SlowRemaining => _slowRemaining;
+
+    /// <summary>通常移動に掛ける移動速度の倍率（減速中でなければ 1）。</summary>
+    public float MoveSpeedMultiplier => _slowRemaining > 0f && _playerData != null
+        ? _playerData.SlowSpeedMultiplier
+        : 1f;
 
     private void Awake()
     {
@@ -63,7 +71,11 @@ public class PlayerHealth : MonoBehaviour
             _playerDash = GetComponent<PlayerDash>();
         }
 
-        _currentHp = MaxHp;
+        if (_playerGrowth == null)
+        {
+            _playerGrowth = GetComponent<PlayerGrowth>();
+        }
+
         SyncColliderSize();
     }
 
@@ -78,8 +90,15 @@ public class PlayerHealth : MonoBehaviour
 
         if (_gameSession != null && _gameSession.IsEnded)
         {
+            _slowRemaining = 0f;
+            _invincibleRemaining = 0f;
             SetSpriteVisible(true);
             return;
+        }
+
+        if (_slowRemaining > 0f)
+        {
+            _slowRemaining = Mathf.Max(0f, _slowRemaining - Time.deltaTime);
         }
 
         if (_invincibleRemaining <= 0f)
@@ -108,80 +127,60 @@ public class PlayerHealth : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        TryTakeEnemyDamage(other);
+        TryHandleEnemyContact(other);
     }
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        TryTakeEnemyDamage(other);
+        TryHandleEnemyContact(other);
     }
 
     /// <summary>
-    ///     ダメージを受ける。無敵中やゲーム終了後は何もしない。
+    ///     敵に触れたときの罰を与える。無敵中やプレイ中でないときは何もしない。
     /// </summary>
-    public void TakeDamage(int amount)
+    public void HandleEnemyContact()
     {
-        if (amount <= 0 || IsDead || IsInvincible)
+        if (IsInvincible || _playerData == null)
         {
             return;
         }
 
-        if (_gameSession != null && _gameSession.IsEnded)
+        if (_gameSession != null && (!_gameSession.IsStarted || _gameSession.IsEnded))
         {
             return;
         }
 
-        _currentHp = Mathf.Max(0, _currentHp - amount);
-        if (_feedbackPlayer != null && _playerData != null)
+        _slowRemaining = _playerData.SlowDuration;
+        int lostOreLumps = _playerGrowth != null ? _playerGrowth.ClearOreProgress() : 0;
+
+        if (_feedbackPlayer != null)
         {
             _feedbackPlayer.Play(_playerData.DamageFeedback, transform.position);
+            if (lostOreLumps > 0)
+            {
+                _feedbackPlayer.Play(_playerData.OreLostFeedback, transform.position);
+            }
         }
 
-        if (_currentHp > 0 && _playerData != null)
-        {
-            _invincibleRemaining = _playerData.InvincibleDuration;
-            _blinkTimer = 0f;
-        }
-        else
-        {
-            _invincibleRemaining = 0f;
-            SetSpriteVisible(true);
-        }
+        _invincibleRemaining = _playerData.InvincibleDuration;
+        _blinkTimer = 0f;
     }
 
-    /// <summary>
-    ///     HPを回復する。最大HPは超えない。
-    /// </summary>
-    public void Heal(int amount)
-    {
-        if (amount <= 0 || IsDead)
-        {
-            return;
-        }
-
-        if (_gameSession != null && _gameSession.IsEnded)
-        {
-            return;
-        }
-
-        _currentHp = Mathf.Min(MaxHp, _currentHp + amount);
-    }
-
-    private void TryTakeEnemyDamage(Collider2D other)
+    private void TryHandleEnemyContact(Collider2D other)
     {
         if (Fermata.IsPaused<IGameplayPausable>())
         {
             return;
         }
 
-        if (_gameSession != null && _gameSession.IsEnded)
+        if (_gameSession != null && (!_gameSession.IsStarted || _gameSession.IsEnded))
         {
             return;
         }
 
-        if (other.TryGetComponent(out Enemy enemy))
+        if (other.TryGetComponent(out Enemy _))
         {
-            TakeDamage(enemy.ContactDamage);
+            HandleEnemyContact();
         }
     }
 

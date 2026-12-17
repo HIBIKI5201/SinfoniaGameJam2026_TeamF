@@ -11,7 +11,4 @@ public enum GameEndReason
 
     /// <summary>画面上端の提出期限に追いつかれた。</summary>
     Deadline,
-
-    /// <summary>HP が 0 になった。</summary>
-    OutOfHp,
 }

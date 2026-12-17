@@ -34,9 +34,6 @@ public class Enemy : MonoBehaviour
     /// <summary>現在のHP。</summary>
     public int CurrentHp => _currentHp;
 
-    /// <summary>自機に体当たりしたときのダメージ。</summary>
-    public int ContactDamage => _enemyData != null ? _enemyData.ContactDamage : 0;
-
     /// <summary>進んでいる横向き（左へ -1、右へ +1）。</summary>
     public float MoveDirectionX => _moveDirectionX;
 
@@ -192,7 +189,7 @@ public class Enemy : MonoBehaviour
             DigResult result = _terrain.Dig(transform.position, _enemyData.ExplosionRadius, _enemyData.ExplosionPower);
             if (_gameSession != null)
             {
-                // 爆発で壊した鉱石は、自機が撃ったときと同じようにスコアと回復へ反映する。
+                // 爆発で壊した鉱石は、自機が撃ったときと同じようにスコア・成長・ダッシュ短縮へ反映する。
                 _gameSession.ApplyDigResult(result, transform.position);
             }
         }

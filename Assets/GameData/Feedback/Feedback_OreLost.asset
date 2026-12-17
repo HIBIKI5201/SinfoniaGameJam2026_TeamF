@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7890184d333ad043bb8e86f47d4d66e, type: 3}
+  m_Name: Feedback_OreLost
+  m_EditorClassIdentifier: Assembly-CSharp::FeedbackData
+  _particlePrefab: {fileID: 6090621327234658306, guid: 418858fc4176d324092c5bef6f4bd730, type: 3}
+  _overrideParticles: 1
+  _particleColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+  _useTwoParticleColors: 0
+  _particleSecondColor: {r: 1, g: 1, b: 1, a: 1}
+  _particleCount: 20
+  _seClip: {fileID: 0}
+  _seVolume: 0.8
+  _seMinInterval: 0
+  _hitStopDuration: 0
+  _shakeStrength: 0
+  _shakeDuration: 0

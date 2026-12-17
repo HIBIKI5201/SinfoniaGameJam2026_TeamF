@@ -175,6 +175,10 @@ PrefabInstance:
       propertyPath: _feedbackPlayer
       value: 
       objectReference: {fileID: 939860868}
+    - target: {fileID: 8394541372026482153, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+      propertyPath: _feedbackPlayer
+      value: 
+      objectReference: {fileID: 939860868}
     - target: {fileID: 9150326543682801493, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -385,7 +389,8 @@ MonoBehaviour:
   _scrollRig: {fileID: 2046730874}
   _playerMover: {fileID: 105876785}
   _playerShooter: {fileID: 105876784}
-  _playerHealth: {fileID: 105876786}
+  _playerContact: {fileID: 105876786}
+  _playerGrowth: {fileID: 1568345496}
   _playerDash: {fileID: 105876787}
   _enemySpawner: {fileID: 691249531}
   _terrain: {fileID: 193478787}
@@ -957,6 +962,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1568345496 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8394541372026482153, guid: 0082ec3dcaaef47418b5a4815c230767, type: 3}
+  m_PrefabInstance: {fileID: 105876783}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41772ea20d6c0b4db050d6c5aedf823, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGrowth
 --- !u!1 &1838631157
 GameObject:
   m_ObjectHideFlags: 0

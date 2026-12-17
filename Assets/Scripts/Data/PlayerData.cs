@@ -1,20 +1,20 @@
 using UnityEngine;
 
 /// <summary>
-///     自機の体力・移動・ショット・ダッシュの設定。
+///     自機の敵との接触・移動・ショット・ダッシュの設定。
 /// </summary>
 [CreateAssetMenu(fileName = "PlayerData", menuName = "DEEP BURST/自機")]
 public class PlayerData : ScriptableObject
 {
-    [Header("体力")]
-    [SerializeField, Range(1, 20), Tooltip("自機の最大HP")]
-    private int _maxHp = 3;
-
-    [SerializeField, Range(0f, 5f), Tooltip("ダメージを受けたあとの無敵時間（秒）")]
+    [Header("敵との接触")]
+    [SerializeField, Range(0f, 5f), Tooltip("敵に触れたあとの無敵時間（秒）")]
     private float _invincibleDuration = 1.5f;
 
-    [SerializeField, Range(1, 30), Tooltip("HPが1回復するのに必要な鉱石のかたまりの数")]
-    private int _oreLumpsPerHeal = 5;
+    [SerializeField, Range(0f, 5f), Tooltip("敵に触れたあと、移動が遅くなる秒数")]
+    private float _slowDuration = 1.2f;
+
+    [SerializeField, Range(0.1f, 1f), Tooltip("敵に触れて遅くなっている間の移動速度の倍率")]
+    private float _slowSpeedMultiplier = 0.5f;
 
     [Header("移動")]
     [SerializeField, Range(1f, 30f), Tooltip("自機の移動速度（ブロック/秒）")]
@@ -74,8 +74,11 @@ public class PlayerData : ScriptableObject
     private float _dashCooldownReductionPerOreLump = 0.5f;
 
     [Header("演出")]
-    [SerializeField, Tooltip("HPが減ったときの演出")]
+    [SerializeField, Tooltip("敵に触れたときの演出")]
     private FeedbackData _damageFeedback;
+
+    [SerializeField, Tooltip("敵に触れてためた鉱石を失ったときの演出")]
+    private FeedbackData _oreLostFeedback;
 
     [SerializeField, Tooltip("ダッシュ開始時の演出")]
     private FeedbackData _dashFeedback;
@@ -83,9 +86,9 @@ public class PlayerData : ScriptableObject
     [SerializeField, Tooltip("ショットを1回撃ったときの演出（弾ごとではない）")]
     private FeedbackData _shotFeedback;
 
-    public int MaxHp => _maxHp;
     public float InvincibleDuration => _invincibleDuration;
-    public int OreLumpsPerHeal => _oreLumpsPerHeal;
+    public float SlowDuration => _slowDuration;
+    public float SlowSpeedMultiplier => _slowSpeedMultiplier;
     public float MoveSpeed => _moveSpeed;
     public float HitBoxSize => _hitBoxSize;
     public float ShotInterval => _shotInterval;
@@ -105,6 +108,7 @@ public class PlayerData : ScriptableObject
     public float DashCooldown => _dashCooldown;
     public float DashCooldownReductionPerOreLump => _dashCooldownReductionPerOreLump;
     public FeedbackData DamageFeedback => _damageFeedback;
+    public FeedbackData OreLostFeedback => _oreLostFeedback;
     public FeedbackData DashFeedback => _dashFeedback;
     public FeedbackData ShotFeedback => _shotFeedback;
 }

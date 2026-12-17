@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 1005792522512711135}
   - component: {fileID: 5869742859045221703}
   - component: {fileID: 4263973476449294573}
+  - component: {fileID: 8394541372026482153}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -146,6 +147,7 @@ MonoBehaviour:
   _terrain: {fileID: 0}
   _scrollRig: {fileID: 0}
   _playerDash: {fileID: 4263973476449294573}
+  _playerContact: {fileID: 5869742859045221703}
 --- !u!114 &118779814240758490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,6 +165,8 @@ MonoBehaviour:
   _terrain: {fileID: 0}
   _scrollRig: {fileID: 0}
   _gameSession: {fileID: 0}
+  _feedbackPlayer: {fileID: 0}
+  _playerGrowth: {fileID: 8394541372026482153}
 --- !u!61 &5822277396467590483
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -253,6 +257,8 @@ MonoBehaviour:
   _hitBoxCollider: {fileID: 5822277396467590483}
   _gameSession: {fileID: 0}
   _playerDash: {fileID: 4263973476449294573}
+  _playerGrowth: {fileID: 8394541372026482153}
+  _feedbackPlayer: {fileID: 0}
 --- !u!114 &4263973476449294573
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,3 +275,19 @@ MonoBehaviour:
   _playerMover: {fileID: 69355551127540726}
   _terrain: {fileID: 0}
   _gameSession: {fileID: 0}
+  _feedbackPlayer: {fileID: 0}
+--- !u!114 &8394541372026482153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3219075336184285150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41772ea20d6c0b4db050d6c5aedf823, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGrowth
+  _playerData: {fileID: 11400000, guid: 0bb316de8976338498399d01d4d5a526, type: 2}
+  _growthData: {fileID: 11400000, guid: fbc0b6aebcfc8514e849256f14843977, type: 2}
+  _feedbackPlayer: {fileID: 0}

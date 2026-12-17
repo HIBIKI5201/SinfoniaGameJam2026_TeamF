@@ -15,7 +15,6 @@ MonoBehaviour:
   _maxHp: 5
   _moveSpeed: 6
   _upwardSpeedInScreen: 2
-  _contactDamage: 1
   _score: 500
   _digRadius: 0.6
   _digPower: 1

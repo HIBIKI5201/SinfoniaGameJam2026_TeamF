@@ -11,6 +11,8 @@ public class Bullet : MonoBehaviour
     private const float MaxMoveStep = 1f / TerrainGrid.CellsPerBlock;
 
     private Vector2 _direction;
+    private float _digRadius;
+    private int _bulletPower;
     private PlayerData _playerData;
     private TerrainGrid _terrain;
     private ScrollRig _scrollRig;
@@ -20,10 +22,13 @@ public class Bullet : MonoBehaviour
 
     /// <summary>
     ///     弾を初期化して飛ばし始める。プールから取り出した直後に呼ぶ。
+    ///     撃った時点の削る半径と威力を受け取って使う。
     /// </summary>
     public void Launch(
         Vector2 startPosition,
         Vector2 direction,
+        float digRadius,
+        int bulletPower,
         PlayerData playerData,
         TerrainGrid terrain,
         ScrollRig scrollRig,
@@ -32,6 +37,8 @@ public class Bullet : MonoBehaviour
     {
         transform.position = new Vector3(startPosition.x, startPosition.y, 0f);
         _direction = direction.normalized;
+        _digRadius = digRadius;
+        _bulletPower = bulletPower;
         _playerData = playerData;
         _terrain = terrain;
         _scrollRig = scrollRig;
@@ -77,7 +84,7 @@ public class Bullet : MonoBehaviour
             if (_terrain != null && _terrain.IsSolid(position))
             {
                 transform.position = new Vector3(position.x, position.y, 0f);
-                DigResult result = _terrain.Dig(position, _playerData.DigRadius, _playerData.BulletPower);
+                DigResult result = _terrain.Dig(position, _digRadius, _bulletPower);
                 if (_gameSession != null)
                 {
                     _gameSession.ApplyDigResult(result, position);
@@ -110,7 +117,7 @@ public class Bullet : MonoBehaviour
 
         if (other.TryGetComponent(out Enemy enemy))
         {
-            enemy.TakeDamage(_playerData.BulletPower);
+            enemy.TakeDamage(_bulletPower);
             ReturnToPool();
         }
     }

@@ -29,6 +29,9 @@ public class PlayerMover : MonoBehaviour
     [SerializeField, Tooltip("ダッシュ中は通常移動を止めるための参照")]
     private PlayerDash _playerDash;
 
+    [SerializeField, Tooltip("敵に触れたあとの減速倍率を読むための参照")]
+    private PlayerContact _playerContact;
+
     private InputAction _moveAction;
     private float _maxDepthBlocks;
 
@@ -53,6 +56,11 @@ public class PlayerMover : MonoBehaviour
         if (_playerDash == null)
         {
             _playerDash = GetComponent<PlayerDash>();
+        }
+
+        if (_playerContact == null)
+        {
+            _playerContact = GetComponent<PlayerContact>();
         }
 
         UpdateMaxDepth();
@@ -87,7 +95,8 @@ public class PlayerMover : MonoBehaviour
         Vector2 input = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
         // 斜め入力で長さが 1 を超えないようにし、斜めでも速くならないようにする。
         Vector2 direction = Vector2.ClampMagnitude(input, 1f);
-        Vector2 delta = direction * (_playerData.MoveSpeed * Time.deltaTime);
+        float speedMultiplier = _playerContact != null ? _playerContact.MoveSpeedMultiplier : 1f;
+        Vector2 delta = direction * (_playerData.MoveSpeed * speedMultiplier * Time.deltaTime);
 
         MoveBy(delta);
     }
