@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 ///     自機のダッシュ（移動しながらの掘削・無敵時間・クールタイム）を管理する。
+///     上方向へはダッシュできない（斜め上は真横になり、真上はダッシュしない）。
 ///     PlayerMover より先に実行し、ダッシュを開始したフレームの通常移動も止める。
 /// </summary>
 [DefaultExecutionOrder(-10)]
@@ -14,6 +15,8 @@ public class PlayerDash : MonoBehaviour
     private const float DistanceEpsilon = 0.0001f;
     // この量以内の差なら、float の誤差とみなして進めた扱いにする（ブロック）。
     private const float AxisStopTolerance = 0.001f;
+    // スティックを真上に倒したときの小さな横ぶれで、横へ飛ばないようにするための最小横入力。
+    private const float MinHorizontalInputForUpwardDash = 0.3f;
 
     [SerializeField, Tooltip("ダッシュの距離・時間・幅・無敵時間・クールタイムの設定")]
     private PlayerData _playerData;
@@ -173,7 +176,10 @@ public class PlayerDash : MonoBehaviour
         }
 
         Vector2 input = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
-        Vector2 direction = input.sqrMagnitude > 0.0001f ? input.normalized : Vector2.down;
+        if (!TryGetDashDirection(input, out Vector2 direction))
+        {
+            return;
+        }
 
         if (!_playerMover.CanStartMoveThroughBreakables(direction))
         {
@@ -191,6 +197,34 @@ public class PlayerDash : MonoBehaviour
         {
             _feedbackPlayer.Play(_playerData.DashFeedback, transform.position);
         }
+    }
+
+    /// <summary>
+    ///     移動入力からダッシュの向きを決める。
+    ///     上向きの入力は上成分を落とし、横入力が小さければ真上とみなして false を返す。
+    /// </summary>
+    private bool TryGetDashDirection(Vector2 input, out Vector2 direction)
+    {
+        if (input.sqrMagnitude <= 0.0001f)
+        {
+            direction = Vector2.down;
+            return true;
+        }
+
+        if (input.y > 0f)
+        {
+            if (Mathf.Abs(input.x) < MinHorizontalInputForUpwardDash)
+            {
+                direction = Vector2.zero;
+                return false;
+            }
+
+            direction = input.x > 0f ? Vector2.right : Vector2.left;
+            return true;
+        }
+
+        direction = input.normalized;
+        return true;
     }
 
     private void StepDash(float deltaTime)

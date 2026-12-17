@@ -6,10 +6,16 @@ using UnityEngine.Pool;
 
 /// <summary>
 ///     Shot 入力を押している間、下向きの扇状に弾を撃つ。
-///     弾は ObjectPool で使い回す。
+///     左右の移動入力に合わせて扇の中心を傾ける。弾は ObjectPool で使い回す。
 /// </summary>
 public class PlayerShooter : MonoBehaviour
 {
+    // キーボードの斜め入力は x が約 0.7 になるため、斜めでも最大まで傾くようにする基準値。
+    private const float FullTiltInputX = 0.7f;
+
+    // 弾が横や上へ飛ばないようにする最大の角度（度）。
+    private const float MaxBulletAngle = 80f;
+
     [SerializeField, Tooltip("連射間隔・弾数・扇の角度などの設定")]
     private PlayerData _playerData;
 
@@ -28,16 +34,21 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField, Tooltip("ショットの演出を鳴らす演出プレイヤー")]
     private FeedbackPlayer _feedbackPlayer;
 
+    private InputAction _moveAction;
     private InputAction _shotAction;
     private ObjectPool<Bullet> _bulletPool;
     private Action<Bullet> _releaseBulletAction;
     private float _shotTimer;
+    private float _currentTiltAngle;
 
     /// <summary>いま飛んでいる弾の数。</summary>
     public int ActiveBulletCount => _bulletPool != null ? _bulletPool.CountActive : 0;
 
     /// <summary>プールで作られた弾の合計数（待機中を含む）。</summary>
     public int TotalPooledBulletCount => _bulletPool != null ? _bulletPool.CountAll : 0;
+
+    /// <summary>現在の扇の中心の傾き（度。右が正、左が負）。</summary>
+    public float CurrentTiltAngle => _currentTiltAngle;
 
     private void Awake()
     {
@@ -57,6 +68,12 @@ public class PlayerShooter : MonoBehaviour
 
     private void OnEnable()
     {
+        _moveAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Move") : null;
+        if (_moveAction != null && !_moveAction.enabled)
+        {
+            _moveAction.Enable();
+        }
+
         _shotAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Shot") : null;
         if (_shotAction != null && !_shotAction.enabled)
         {
@@ -81,6 +98,8 @@ public class PlayerShooter : MonoBehaviour
             return;
         }
 
+        UpdateTiltAngle(Time.deltaTime);
+
         float interval = _playerData.ShotInterval;
         _shotTimer += Time.deltaTime;
 
@@ -100,6 +119,17 @@ public class PlayerShooter : MonoBehaviour
         }
     }
 
+    private void UpdateTiltAngle(float deltaTime)
+    {
+        Vector2 moveInput = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
+        float tiltRatio = Mathf.Clamp(moveInput.x / FullTiltInputX, -1f, 1f);
+        float targetTiltAngle = tiltRatio * _playerData.ShotTiltAngle;
+        _currentTiltAngle = Mathf.MoveTowards(
+            _currentTiltAngle,
+            targetTiltAngle,
+            _playerData.ShotTiltSpeed * deltaTime);
+    }
+
     private void FireFan()
     {
         int bulletCount = _playerData.BulletCount;
@@ -115,7 +145,8 @@ public class PlayerShooter : MonoBehaviour
         for (int i = 0; i < bulletCount; i++)
         {
             float t = bulletCount == 1 ? 0.5f : (float)i / (bulletCount - 1);
-            float angle = Mathf.Lerp(-spreadAngle * 0.5f, spreadAngle * 0.5f, t);
+            float fanAngle = Mathf.Lerp(-spreadAngle * 0.5f, spreadAngle * 0.5f, t);
+            float angle = Mathf.Clamp(fanAngle + _currentTiltAngle, -MaxBulletAngle, MaxBulletAngle);
             float offsetX = bulletCount == 1 ? 0f : Mathf.Lerp(-spawnWidth * 0.5f, spawnWidth * 0.5f, t);
 
             float radians = angle * Mathf.Deg2Rad;
