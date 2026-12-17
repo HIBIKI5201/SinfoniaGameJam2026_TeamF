@@ -45,7 +45,6 @@ public class FlashLight : MonoBehaviour
         _isPlaying = true;
 
         _light.lightType = Light2D.LightType.Point;
-        _light.shadowsEnabled = false;
         _light.color = color;
         _light.pointLightInnerRadius = 0f;
         _light.pointLightOuterRadius = Mathf.Max(0f, outerRadius);
