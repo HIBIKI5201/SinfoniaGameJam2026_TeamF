@@ -33,6 +33,7 @@ public class PlayerMover : MonoBehaviour
     private PlayerContact _playerContact;
 
     private InputAction _moveAction;
+    private InputAction _focusAction;
     private float _maxDepthBlocks;
 
     /// <summary>地表（TerrainGrid の y）からいちばん深く進んだブロック数。</summary>
@@ -73,6 +74,12 @@ public class PlayerMover : MonoBehaviour
         {
             _moveAction.Enable();
         }
+
+        _focusAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Focus") : null;
+        if (_focusAction != null && !_focusAction.enabled)
+        {
+            _focusAction.Enable();
+        }
     }
 
     private void Update()
@@ -96,9 +103,24 @@ public class PlayerMover : MonoBehaviour
         // 斜め入力で長さが 1 を超えないようにし、斜めでも速くならないようにする。
         Vector2 direction = Vector2.ClampMagnitude(input, 1f);
         float speedMultiplier = _playerContact != null ? _playerContact.MoveSpeedMultiplier : 1f;
+        if (_focusAction != null && _focusAction.IsPressed())
+        {
+            // 低速モードと敵に触れた減速は掛け合わせず、小さいほうを使う。
+            speedMultiplier = Mathf.Min(speedMultiplier, _playerData.FocusSpeedMultiplier);
+        }
+
         Vector2 delta = direction * (_playerData.MoveSpeed * speedMultiplier * Time.deltaTime);
 
         MoveBy(delta);
+    }
+
+    private void LateUpdate()
+    {
+        // 自機の位置でスクロールが速くなる。ダッシュ中も含めて、動いたあとの位置を毎フレーム渡す。
+        if (_scrollRig != null)
+        {
+            _scrollRig.SetPlayerY(transform.position.y);
+        }
     }
 
     /// <summary>

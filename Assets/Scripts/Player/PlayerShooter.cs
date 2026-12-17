@@ -39,6 +39,7 @@ public class PlayerShooter : MonoBehaviour
 
     private InputAction _moveAction;
     private InputAction _shotAction;
+    private InputAction _focusAction;
     private ObjectPool<Bullet> _bulletPool;
     private Action<Bullet> _releaseBulletAction;
     private float _shotTimer;
@@ -87,6 +88,12 @@ public class PlayerShooter : MonoBehaviour
         {
             _shotAction.Enable();
         }
+
+        _focusAction = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Focus") : null;
+        if (_focusAction != null && !_focusAction.enabled)
+        {
+            _focusAction.Enable();
+        }
     }
 
     private void OnDestroy()
@@ -127,8 +134,17 @@ public class PlayerShooter : MonoBehaviour
         }
     }
 
+    private bool IsFocusing => _focusAction != null && _focusAction.IsPressed();
+
     private void UpdateTiltAngle(float deltaTime)
     {
+        if (IsFocusing)
+        {
+            // 低速中は傾きを 0 にする。離したあとは 0 から普段の傾きへ戻る。
+            _currentTiltAngle = 0f;
+            return;
+        }
+
         Vector2 moveInput = _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
         float tiltRatio = Mathf.Clamp(moveInput.x / FullTiltInputX, -1f, 1f);
         float targetTiltAngle = tiltRatio * _playerData.ShotTiltAngle;
@@ -142,6 +158,11 @@ public class PlayerShooter : MonoBehaviour
     {
         int bulletCount = _playerGrowth != null ? _playerGrowth.BulletCount : _playerData.BulletCount;
         float spreadAngle = _playerGrowth != null ? _playerGrowth.SpreadAngle : _playerData.SpreadAngle;
+        if (IsFocusing)
+        {
+            // 低速中は扇にせず、全弾を真下へ平行に撃つ（発射位置の横幅はそのまま）。
+            spreadAngle = 0f;
+        }
         float digRadius = _playerGrowth != null ? _playerGrowth.DigRadius : _playerData.DigRadius;
         int bulletPower = _playerGrowth != null ? _playerGrowth.BulletPower : _playerData.BulletPower;
         float spawnWidth = _playerData.ShotSpawnWidth;

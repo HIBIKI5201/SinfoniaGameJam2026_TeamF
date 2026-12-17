@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StrataBedrock
   m_EditorClassIdentifier: Assembly-CSharp::StrataData
   _startDepthKm: 1500
-  _soilTint: {r: 0.8, g: 0.75, b: 0.8, a: 1}
+  _soilTint: {r: 1, g: 0, b: 0.2820444, a: 1}
   _lumps:
   - _block: {fileID: 11400000, guid: 67d71b88465ec4b4d97317509301a74d, type: 2}
     _count: 8
@@ -27,4 +27,5 @@ MonoBehaviour:
     _count: 2
     _minRadius: 0.5
     _maxRadius: 0.9
-  _enemySpawnInterval: 4
+  _enemySpawnInterval: 3.2
+  _brightness: 0.1

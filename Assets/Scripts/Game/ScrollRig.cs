@@ -22,6 +22,8 @@ public class ScrollRig : MonoBehaviour
 
     private float _startY;
     private float _currentSpeed;
+    private float _playerY;
+    private bool _hasPlayerY;
 
     /// <summary>開始位置から下へ進んだブロック数。</summary>
     public float ScrolledBlocks => Mathf.Max(0f, _startY - transform.position.y);
@@ -32,8 +34,34 @@ public class ScrollRig : MonoBehaviour
     /// <summary>現在のスクロール速度（ブロック/秒）。</summary>
     public float CurrentSpeed => _currentSpeed;
 
+    /// <summary>自機の位置による、今のスクロール速度の倍率。自機の位置をまだ受け取っていないときは 1。</summary>
+    public float SpeedMultiplier
+    {
+        get
+        {
+            if (!_hasPlayerY || _scrollData == null)
+            {
+                return 1f;
+            }
+
+            float screenHeight = ScreenTopY - ScreenBottomY;
+            float positionRatio = (ScreenTopY - _playerY) / screenHeight;
+            return _scrollData.GetBoostMultiplier(positionRatio);
+        }
+    }
+
+    /// <summary>自機の y 座標を受け取る。PlayerMover が毎フレーム呼ぶ。</summary>
+    public void SetPlayerY(float y)
+    {
+        _playerY = y;
+        _hasPlayerY = true;
+    }
+
     /// <summary>画面上端のワールド y 座標。カメラが揺れても変わらないよう、ScrollRig の位置から計算する。</summary>
     public float ScreenTopY => transform.position.y + HalfScreenHeight;
+
+    /// <summary>提出期限の線（帯の下端）のワールド y 座標。_scrollData が無ければ ScreenTopY を返す。</summary>
+    public float DeadlineY => ScreenTopY - (_scrollData != null ? _scrollData.DeadlineBandHeight : 0f);
 
     /// <summary>画面下端のワールド y 座標。カメラが揺れても変わらないよう、ScrollRig の位置から計算する。</summary>
     public float ScreenBottomY => transform.position.y - HalfScreenHeight;
@@ -84,7 +112,7 @@ public class ScrollRig : MonoBehaviour
         }
 
         float progress = scrolled / stageLength;
-        float speed = _scrollData.GetSpeed(progress);
+        float speed = _scrollData.GetSpeed(progress) * SpeedMultiplier;
         _currentSpeed = speed;
 
         float nextScrolled = Mathf.Min(scrolled + speed * Time.deltaTime, stageLength);

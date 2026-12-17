@@ -22,7 +22,16 @@ public class ScrollData : ScriptableObject
     [SerializeField, Range(0.1f, 1f), Tooltip("自機が下へ行ける限界の位置（画面の上端から測った割合）")]
     private float _playerBottomLimitRatio = 0.667f;
 
-    [SerializeField, Range(0f, 12f), Tooltip("自機の上の辺から画面上端までの距離がこれ以下になったら警告を始める（ブロック）")]
+    [SerializeField, Range(1f, 2f), Tooltip("自機が下の限界にいるときの、スクロール速度の倍率。1 なら加速しない")]
+    private float _maxBoostMultiplier = 1.3f;
+
+    [SerializeField, Range(0f, 1f), Tooltip("倍率が上がり始める自機の位置（画面の上端から測った割合）。これより上では 1 倍")]
+    private float _boostStartRatio = 0.333f;
+
+    [SerializeField, Range(0f, 4f), Tooltip("画面上端に表示する提出期限の帯の高さ（ブロック）")]
+    private float _deadlineBandHeight = 1.5f;
+
+    [SerializeField, Range(0f, 12f), Tooltip("自機の上の辺から提出期限の線までの距離がこれ以下になったら警告を始める（ブロック）")]
     private float _warningDistanceBlocks = 5f;
 
     [SerializeField, ReadOnly, Tooltip("今の設定でクリアまでにかかる想定秒数（自動計算）")]
@@ -31,6 +40,9 @@ public class ScrollData : ScriptableObject
     public int StageLengthInBlocks => _stageLengthInBlocks;
     public AnimationCurve SpeedCurve => _speedCurve;
     public float PlayerBottomLimitRatio => _playerBottomLimitRatio;
+    public float MaxBoostMultiplier => _maxBoostMultiplier;
+    public float BoostStartRatio => _boostStartRatio;
+    public float DeadlineBandHeight => _deadlineBandHeight;
     public float WarningDistanceBlocks => _warningDistanceBlocks;
     public float EstimatedClearSeconds => _estimatedClearSeconds;
 
@@ -51,6 +63,18 @@ public class ScrollData : ScriptableObject
 
         float speed = _speedCurve.Evaluate(Mathf.Clamp01(progress));
         return Mathf.Max(MinSpeed, speed);
+    }
+
+    /// <summary>
+    ///     自機の位置（画面の上端から測った割合。0 が上端、1 が下端）に応じた、スクロール速度の倍率を返す。
+    ///     上がり始める位置より上は 1 倍、下の限界の位置で最大倍率。間はなめらかにつなぐ。
+    /// </summary>
+    public float GetBoostMultiplier(float positionRatio)
+    {
+        // 上がり始める位置が限界より下に設定されても壊れないようにする。
+        float startRatio = Mathf.Min(_boostStartRatio, _playerBottomLimitRatio);
+        float t = Mathf.InverseLerp(startRatio, _playerBottomLimitRatio, positionRatio);
+        return Mathf.Lerp(1f, _maxBoostMultiplier, Mathf.SmoothStep(0f, 1f, t));
     }
 
     /// <summary>

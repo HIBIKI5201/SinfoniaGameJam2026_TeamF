@@ -28,3 +28,4 @@ MonoBehaviour:
     _minRadius: 0.5
     _maxRadius: 0.9
   _enemySpawnInterval: 6
+  _brightness: 0.2
