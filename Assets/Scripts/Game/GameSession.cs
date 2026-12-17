@@ -203,7 +203,7 @@ public class GameSession : MonoBehaviour
             return;
         }
 
-        bool reachedTop = _scrollRig != null && _playerMover != null && _playerMover.HitBoxTopY >= _scrollRig.ScreenTopY;
+        bool reachedTop = _scrollRig != null && _playerMover != null && _playerMover.HitBoxTopY >= _scrollRig.DeadlineY;
         if (reachedTop)
         {
             EndGame(GameEndReason.Deadline);

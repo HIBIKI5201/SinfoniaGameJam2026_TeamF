@@ -22,7 +22,10 @@ public class ScrollData : ScriptableObject
     [SerializeField, Range(0.1f, 1f), Tooltip("自機が下へ行ける限界の位置（画面の上端から測った割合）")]
     private float _playerBottomLimitRatio = 0.667f;
 
-    [SerializeField, Range(0f, 12f), Tooltip("自機の上の辺から画面上端までの距離がこれ以下になったら警告を始める（ブロック）")]
+    [SerializeField, Range(0f, 4f), Tooltip("画面上端に表示する提出期限の帯の高さ（ブロック）")]
+    private float _deadlineBandHeight = 1.5f;
+
+    [SerializeField, Range(0f, 12f), Tooltip("自機の上の辺から提出期限の線までの距離がこれ以下になったら警告を始める（ブロック）")]
     private float _warningDistanceBlocks = 5f;
 
     [SerializeField, ReadOnly, Tooltip("今の設定でクリアまでにかかる想定秒数（自動計算）")]
@@ -31,6 +34,7 @@ public class ScrollData : ScriptableObject
     public int StageLengthInBlocks => _stageLengthInBlocks;
     public AnimationCurve SpeedCurve => _speedCurve;
     public float PlayerBottomLimitRatio => _playerBottomLimitRatio;
+    public float DeadlineBandHeight => _deadlineBandHeight;
     public float WarningDistanceBlocks => _warningDistanceBlocks;
     public float EstimatedClearSeconds => _estimatedClearSeconds;
 

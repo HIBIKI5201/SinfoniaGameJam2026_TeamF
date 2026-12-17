@@ -67,12 +67,16 @@ public class DeadlineWarning : MonoBehaviour
     private bool _isWarningActive;
     private float _blinkPhase;
     private float _currentIntensity;
+    private float _dangerRatio;
 
     /// <summary>いま警告が表示されているか。</summary>
     public bool IsWarningActive => _isWarningActive;
 
     /// <summary>現在の Vignette の強さ（0 なら消えている）。</summary>
     public float CurrentIntensity => _currentIntensity;
+
+    /// <summary>提出期限への近づき具合（警告していなければ 0、提出期限の線で 1）。</summary>
+    public float DangerRatio => _dangerRatio;
 
     private void Awake()
     {
@@ -115,16 +119,16 @@ public class DeadlineWarning : MonoBehaviour
             return;
         }
 
-        float distanceToTop = _scrollRig.ScreenTopY - _playerMover.HitBoxTopY;
+        float distanceToTop = _scrollRig.DeadlineY - _playerMover.HitBoxTopY;
         if (distanceToTop > warningDistance)
         {
             HideWarning();
             return;
         }
 
-        // 上端に近づくほど 0 → 1 へ大きくなる。
-        float dangerRatio = Mathf.Clamp01(1f - distanceToTop / warningDistance);
-        UpdateWarningBlink(dangerRatio, Time.deltaTime);
+        // 提出期限の線に近づくほど 0 → 1 へ大きくなる。
+        _dangerRatio = Mathf.Clamp01(1f - distanceToTop / warningDistance);
+        UpdateWarningBlink(_dangerRatio, Time.deltaTime);
     }
 
     private void SetupRuntimeVolume()
@@ -188,6 +192,7 @@ public class DeadlineWarning : MonoBehaviour
     {
         _isWarningActive = false;
         _blinkPhase = 0f;
+        _dangerRatio = 0f;
         ApplyVignette(0f, active: false);
     }
 
