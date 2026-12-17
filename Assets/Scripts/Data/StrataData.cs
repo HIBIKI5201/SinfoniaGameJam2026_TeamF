@@ -19,10 +19,14 @@ public class StrataData : ScriptableObject
     [SerializeField, Range(0.5f, 30f), Tooltip("この地層で敵が出る間隔（秒）")]
     private float _enemySpawnInterval = 6f;
 
+    [SerializeField, Range(0f, 1f), Tooltip("この地層の明るさ（Global Light 2D の強さ）")]
+    private float _brightness = 1f;
+
     public float StartDepthKm => _startDepthKm;
     public Color SoilTint => _soilTint;
     public LumpSetting[] Lumps => _lumps;
     public float EnemySpawnInterval => _enemySpawnInterval;
+    public float Brightness => _brightness;
 }
 
 /// <summary>

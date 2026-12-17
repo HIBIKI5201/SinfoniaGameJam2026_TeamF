@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 
 /// <summary>
-///     破片・SE・ヒットストップ・画面の揺れをまとめて再生する。
+///     破片・SE・ヒットストップ・画面の揺れ・光をまとめて再生する。
 ///     Game シーンに1つだけ置き、演出が起きた場所から直接 Play を呼ぶ。
 /// </summary>
 public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
@@ -21,14 +21,23 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
     [SerializeField, Tooltip("揺らすカメラのTransform（未設定なら Main Camera を使う）")]
     private Transform _cameraTransform;
 
+    [SerializeField, Tooltip("爆発などの光を再生するプレハブ（空なら光らせない）")]
+    private FlashLight _flashLightPrefab;
+
     [Header("破片の上限")]
     [SerializeField, Range(1, 200), Tooltip("同時に再生できる破片エフェクトの最大数")]
     private int _maxActiveParticles = 32;
+
+    [Header("光の上限")]
+    [SerializeField, Range(1, 50), Tooltip("同時に光らせられる演出光の最大数")]
+    private int _maxActiveFlashLights = 16;
 
     private readonly Dictionary<ParticleSystem, ObjectPool<ParticleSystem>> _particlePools
         = new Dictionary<ParticleSystem, ObjectPool<ParticleSystem>>();
 
     private readonly List<ActiveParticle> _activeParticles = new List<ActiveParticle>();
+    private ObjectPool<FlashLight> _flashLightPool;
+    private readonly List<FlashLight> _activeFlashLights = new List<FlashLight>();
     private readonly Dictionary<AudioClip, float> _lastSePlayedTimes = new Dictionary<AudioClip, float>();
 
     private Vector3 _cameraBaseLocalPosition;
@@ -48,6 +57,9 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
 
     /// <summary>いま再生中の破片エフェクトの数。</summary>
     public int ActiveParticleCount => _activeParticles.Count;
+
+    /// <summary>いま再生中の演出光の数。</summary>
+    public int ActiveFlashLightCount => _activeFlashLights.Count;
 
     /// <summary>いまヒットストップ中か。</summary>
     public bool IsHitStopActive => _isHitStopActive;
@@ -112,6 +124,10 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
         }
 
         _particlePools.Clear();
+
+        _activeFlashLights.Clear();
+        _flashLightPool?.Dispose();
+        _flashLightPool = null;
     }
 
     private void Update()
@@ -127,6 +143,7 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
         UpdateHitStop(delta);
         UpdateShake(delta);
         ReleaseFinishedParticles();
+        ReleaseFinishedFlashLights();
     }
 
     /// <summary>
@@ -141,6 +158,7 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
         }
 
         PlayParticle(data, position);
+        PlayFlashLight(data, position);
         PlaySe(data);
         StartHitStop(data.HitStopDuration);
         StartShake(data.ShakeStrength, data.ShakeDuration);
@@ -299,6 +317,83 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
             {
                 _activeParticles.RemoveAt(i);
                 entry.Pool.Release(entry.Instance);
+            }
+        }
+    }
+
+    private void PlayFlashLight(FeedbackData data, Vector3 position)
+    {
+        if (_flashLightPrefab == null || data.FlashIntensity <= 0f || data.FlashDuration <= 0f)
+        {
+            return;
+        }
+
+        // 上限に達したら、いちばん古い光を回収して新しい光を優先する。
+        while (_activeFlashLights.Count >= _maxActiveFlashLights && _activeFlashLights.Count > 0)
+        {
+            FlashLight oldest = _activeFlashLights[0];
+            _activeFlashLights.RemoveAt(0);
+            if (oldest != null && _flashLightPool != null)
+            {
+                oldest.Stop();
+                _flashLightPool.Release(oldest);
+            }
+        }
+
+        ObjectPool<FlashLight> pool = GetOrCreateFlashLightPool();
+        FlashLight instance = pool.Get();
+        instance.transform.position = new Vector3(position.x, position.y, 0f);
+        instance.Play(data.FlashColor, data.FlashIntensity, data.FlashRadius, data.FlashDuration);
+        _activeFlashLights.Add(instance);
+    }
+
+    private ObjectPool<FlashLight> GetOrCreateFlashLightPool()
+    {
+        if (_flashLightPool != null)
+        {
+            return _flashLightPool;
+        }
+
+        _flashLightPool = new ObjectPool<FlashLight>(
+            createFunc: () => Instantiate(_flashLightPrefab, transform),
+            actionOnGet: flash => flash.gameObject.SetActive(true),
+            actionOnRelease: flash =>
+            {
+                if (flash != null)
+                {
+                    flash.Stop();
+                    flash.gameObject.SetActive(false);
+                }
+            },
+            actionOnDestroy: flash =>
+            {
+                if (flash != null)
+                {
+                    Destroy(flash.gameObject);
+                }
+            },
+            collectionCheck: false,
+            defaultCapacity: 4,
+            maxSize: Mathf.Max(1, _maxActiveFlashLights));
+
+        return _flashLightPool;
+    }
+
+    private void ReleaseFinishedFlashLights()
+    {
+        for (int i = _activeFlashLights.Count - 1; i >= 0; i--)
+        {
+            FlashLight flash = _activeFlashLights[i];
+            if (flash == null)
+            {
+                _activeFlashLights.RemoveAt(i);
+                continue;
+            }
+
+            if (!flash.IsPlaying)
+            {
+                _activeFlashLights.RemoveAt(i);
+                _flashLightPool?.Release(flash);
             }
         }
     }

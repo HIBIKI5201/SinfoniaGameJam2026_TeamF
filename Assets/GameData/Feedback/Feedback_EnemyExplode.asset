@@ -24,3 +24,7 @@ MonoBehaviour:
   _hitStopDuration: 0.06
   _shakeStrength: 0.25
   _shakeDuration: 0.2
+  _flashColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+  _flashIntensity: 4
+  _flashRadius: 7
+  _flashDuration: 0.4
