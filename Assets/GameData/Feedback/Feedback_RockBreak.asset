@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7890184d333ad043bb8e86f47d4d66e, type: 3}
   m_Name: Feedback_RockBreak
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackData
-  _particlePrefab: {fileID: 6090621327234658306, guid: 418858fc4176d324092c5bef6f4bd730, type: 3}
+  _particlePrefab: {fileID: 7980747411945197012, guid: 21b0e89e3bfe7ac42bf69767b982889e, type: 3}
   _overrideParticles: 1
   _particleColor: {r: 0.5, g: 0.5, b: 0.53, a: 1}
   _useTwoParticleColors: 0
@@ -24,3 +24,7 @@ MonoBehaviour:
   _hitStopDuration: 0
   _shakeStrength: 0
   _shakeDuration: 0
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
+  _flashIntensity: 0
+  _flashRadius: 0
+  _flashDuration: 0

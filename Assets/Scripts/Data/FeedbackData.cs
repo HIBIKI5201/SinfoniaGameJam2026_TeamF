@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-///     破片・SE・ヒットストップ・画面の揺れをまとめた演出1場面分の設定。
+///     破片・SE・ヒットストップ・画面の揺れ・光をまとめた演出1場面分の設定。
 /// </summary>
 [CreateAssetMenu(fileName = "FeedbackData", menuName = "DEEP BURST/演出")]
 public class FeedbackData : ScriptableObject
@@ -46,6 +46,19 @@ public class FeedbackData : ScriptableObject
     [SerializeField, Range(0f, 3f), Tooltip("画面を揺らす秒数。0なら揺らさない")]
     private float _shakeDuration;
 
+    [Header("光")]
+    [SerializeField, Tooltip("一瞬だけ光らせる色")]
+    private Color _flashColor = Color.white;
+
+    [SerializeField, Range(0f, 10f), Tooltip("光の強さ。0なら光らせない")]
+    private float _flashIntensity;
+
+    [SerializeField, Range(0f, 20f), Tooltip("光が届く外側の半径（ブロック）")]
+    private float _flashRadius;
+
+    [SerializeField, Range(0f, 3f), Tooltip("光が消えるまでの秒数。0なら光らせない")]
+    private float _flashDuration;
+
     public ParticleSystem ParticlePrefab => _particlePrefab;
     public bool OverrideParticles => _overrideParticles;
     public Color ParticleColor => _particleColor;
@@ -58,6 +71,10 @@ public class FeedbackData : ScriptableObject
     public float HitStopDuration => _hitStopDuration;
     public float ShakeStrength => _shakeStrength;
     public float ShakeDuration => _shakeDuration;
+    public Color FlashColor => _flashColor;
+    public float FlashIntensity => _flashIntensity;
+    public float FlashRadius => _flashRadius;
+    public float FlashDuration => _flashDuration;
 
     /// <summary>
     ///     上書き時にパーティクルへ設定する開始色を返す。
