@@ -20,6 +20,9 @@ public class PlayerData : ScriptableObject
     [SerializeField, Range(1f, 30f), Tooltip("自機の移動速度（ブロック/秒）")]
     private float _moveSpeed = 12f;
 
+    [SerializeField, Range(0.1f, 1f), Tooltip("低速モード（Focus を押している間）の移動速度の倍率。1 なら遅くならない")]
+    private float _focusSpeedMultiplier = 0.5f;
+
     [SerializeField, Range(0.2f, 2f), Tooltip("地面との当たり判定の1辺の長さ（ブロック）")]
     private float _hitBoxSize = 0.7f;
 
@@ -90,6 +93,7 @@ public class PlayerData : ScriptableObject
     public float SlowDuration => _slowDuration;
     public float SlowSpeedMultiplier => _slowSpeedMultiplier;
     public float MoveSpeed => _moveSpeed;
+    public float FocusSpeedMultiplier => _focusSpeedMultiplier;
     public float HitBoxSize => _hitBoxSize;
     public float ShotInterval => _shotInterval;
     public int BulletCount => _bulletCount;
