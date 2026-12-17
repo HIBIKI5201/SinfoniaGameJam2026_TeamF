@@ -13,6 +13,7 @@ public class TerrainChunk : MonoBehaviour
 
     private int _columnCount;
     private int _rowCount;
+    private int _cellsPerBlock = 8;
 
     private Texture2D _texture;
     private Sprite _sprite;
@@ -20,8 +21,14 @@ public class TerrainChunk : MonoBehaviour
     // 粒が変わって、画像の書き換えが必要になったら true にする。
     private bool _isDirty;
 
+    // 粒が置かれたり壊れたりして、影の形の作り直しが必要になったら true にする。
+    private bool _isShadowDirty;
+
     public int ColumnCount => _columnCount;
     public int RowCount => _rowCount;
+    public int CellsPerBlock => _cellsPerBlock;
+    public bool IsInitialized => _cells != null && _columnCount > 0 && _rowCount > 0;
+    public bool IsShadowDirty => _isShadowDirty;
 
     /// <summary>
     ///     配列と画像を用意する。作った直後に1回だけ呼ぶ。
@@ -30,6 +37,7 @@ public class TerrainChunk : MonoBehaviour
     {
         _columnCount = columnCount;
         _rowCount = rowCount;
+        _cellsPerBlock = Mathf.Max(1, cellsPerBlock);
 
         int cellCount = columnCount * rowCount;
         _cells = new CellType[cellCount];
@@ -67,6 +75,7 @@ public class TerrainChunk : MonoBehaviour
         color.a = 1f;
         _pixels[index] = color;
         _isDirty = true;
+        _isShadowDirty = true;
     }
 
     /// <summary>
@@ -105,6 +114,7 @@ public class TerrainChunk : MonoBehaviour
         _durabilities[index] = 0;
         _pixels[index] = new Color32(0, 0, 0, 0);
         _isDirty = true;
+        _isShadowDirty = true;
     }
 
     public CellType GetCell(int column, int row)
@@ -133,6 +143,14 @@ public class TerrainChunk : MonoBehaviour
         _texture.SetPixelData(_pixels, 0);
         _texture.Apply(false);
         _isDirty = false;
+    }
+
+    /// <summary>
+    ///     影の形の作り直しが終わったあとにフラグを戻す。
+    /// </summary>
+    public void ClearShadowDirty()
+    {
+        _isShadowDirty = false;
     }
 
     private void OnDestroy()

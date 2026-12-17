@@ -12,12 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60b955c340ea4bb4991f50dd84977b90, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
+  _invincibleDuration: 1.5
+  _slowDuration: 1.2
+  _slowSpeedMultiplier: 0.5
   _moveSpeed: 12
   _hitBoxSize: 0.7
   _shotInterval: 0.12
-  _bulletCount: 5
-  _spreadAngle: 30
+  _bulletCount: 3
+  _spreadAngle: 20
   _shotSpawnWidth: 0.5
   _bulletSpeed: 25
   _bulletPower: 1
   _digRadius: 0.7
+  _shotTiltAngle: 30
+  _shotTiltSpeed: 360
+  _dashDistance: 6
+  _dashDuration: 0.22
+  _dashDigWidth: 2
+  _dashDigPower: 10
+  _dashInvincibleDuration: 0.27
+  _dashCooldown: 3
+  _dashCooldownReductionPerOreLump: 0.5
+  _damageFeedback: {fileID: 11400000, guid: 99157c9d9f89f3b439bc4b3f68e621b0, type: 2}
+  _oreLostFeedback: {fileID: 11400000, guid: 84f0a67be173e46489539efdd067ddee, type: 2}
+  _dashFeedback: {fileID: 11400000, guid: 46704c8d4b93bf343a10767d41bda464, type: 2}
+  _shotFeedback: {fileID: 11400000, guid: 239c97bd1fd63e24fae32a9d3eec329a, type: 2}

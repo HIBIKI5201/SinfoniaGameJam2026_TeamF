@@ -16,3 +16,5 @@ MonoBehaviour:
   _durability: 1
   _color: {r: 0.55, g: 0.36, b: 0.2, a: 1}
   _colorVariation: 0.25
+  _scorePerCell: 0
+  _breakFeedback: {fileID: 11400000, guid: d64e59c3cf7baea498848a033c50785a, type: 2}
