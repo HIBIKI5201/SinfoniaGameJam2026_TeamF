@@ -18,9 +18,13 @@ MonoBehaviour:
   _useTwoParticleColors: 0
   _particleSecondColor: {r: 1, g: 1, b: 1, a: 1}
   _particleCount: 12
-  _seClip: {fileID: 0}
+  _seClip: {fileID: 8300000, guid: f8ebe1091ab8af84596844cfeb1e051d, type: 3}
   _seVolume: 0.7
   _seMinInterval: 0.05
   _hitStopDuration: 0
   _shakeStrength: 0
   _shakeDuration: 0
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
+  _flashIntensity: 0
+  _flashRadius: 0
+  _flashDuration: 0
