@@ -18,25 +18,30 @@ public class Hud : MonoBehaviour
     [SerializeField] private Slider _levelGauge;
     [SerializeField] private Slider _dashGauge;
 
-    [Header("仮の値（あとで本物の値に差し替える）")]
-    [SerializeField, Range(0f, 6400f)] private float _testDepthKm = 1234f;
-    [SerializeField] private int _testScore = 5000;
-    [SerializeField, Range(1, 10)] private int _testLevel = 3;
-    [SerializeField, Range(0f, 1f)] private float _testLevelRatio = 0.4f;
-    [SerializeField, Range(0f, 1f)] private float _testDashRatio = 0.5f;
+    [SerializeField, Tooltip("スコアや深さを読む進行管理")] private GameSession _gameSession;
 
     private void Update()
     {
-        Show(_testDepthKm, _testScore, _testLevel, _testLevelRatio, _testDashRatio);
+        if (_gameSession == null)
+        {
+            return;
+        }
+
+        Show(
+            _gameSession.DepthKm,
+            _gameSession.Score,
+            _gameSession.CurrentLevel,
+            _gameSession.LevelProgress,
+            _gameSession.DashCooldownProgress);
     }
 
     private void Show(float depthKm, int score, int level, float levelRatio, float dashRatio)
     {
         _depthText.text = $"{depthKm:N0} km";
-        _remainText.text = $"あと {GoalDepthKm - depthKm:N0} km";
+        _remainText.text = $"{GoalDepthKm - depthKm:N0} km";
         _depthGauge.value = depthKm / GoalDepthKm;
         _scoreText.text = $"{score:N0}";
-        _levelText.text = $"Lv {level}";
+        _levelText.text = $"{level}";
         _levelGauge.value = levelRatio;
         _dashGauge.value = dashRatio;
     }
