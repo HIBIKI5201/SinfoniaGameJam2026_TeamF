@@ -24,11 +24,13 @@ MonoBehaviour:
   _bulletSpeed: 25
   _bulletPower: 1
   _digRadius: 0.7
-  _dashDistance: 4
-  _dashDuration: 0.15
+  _shotTiltAngle: 30
+  _shotTiltSpeed: 360
+  _dashDistance: 6
+  _dashDuration: 0.22
   _dashDigWidth: 2
   _dashDigPower: 10
-  _dashInvincibleDuration: 0.2
+  _dashInvincibleDuration: 0.27
   _dashCooldown: 3
   _dashCooldownReductionPerOreLump: 0.5
   _damageFeedback: {fileID: 11400000, guid: 99157c9d9f89f3b439bc4b3f68e621b0, type: 2}
