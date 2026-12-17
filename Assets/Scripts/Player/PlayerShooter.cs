@@ -34,6 +34,9 @@ public class PlayerShooter : MonoBehaviour
     [SerializeField, Tooltip("ショットの演出を鳴らす演出プレイヤー")]
     private FeedbackPlayer _feedbackPlayer;
 
+    [SerializeField, Tooltip("レベルに応じた弾数・扇の角度・削る半径・威力を読む成長管理")]
+    private PlayerGrowth _playerGrowth;
+
     private InputAction _moveAction;
     private InputAction _shotAction;
     private ObjectPool<Bullet> _bulletPool;
@@ -52,6 +55,11 @@ public class PlayerShooter : MonoBehaviour
 
     private void Awake()
     {
+        if (_playerGrowth == null)
+        {
+            _playerGrowth = GetComponent<PlayerGrowth>();
+        }
+
         _releaseBulletAction = ReleaseBullet;
         _bulletPool = new ObjectPool<Bullet>(
             createFunc: CreateBullet,
@@ -132,8 +140,10 @@ public class PlayerShooter : MonoBehaviour
 
     private void FireFan()
     {
-        int bulletCount = _playerData.BulletCount;
-        float spreadAngle = _playerData.SpreadAngle;
+        int bulletCount = _playerGrowth != null ? _playerGrowth.BulletCount : _playerData.BulletCount;
+        float spreadAngle = _playerGrowth != null ? _playerGrowth.SpreadAngle : _playerData.SpreadAngle;
+        float digRadius = _playerGrowth != null ? _playerGrowth.DigRadius : _playerData.DigRadius;
+        int bulletPower = _playerGrowth != null ? _playerGrowth.BulletPower : _playerData.BulletPower;
         float spawnWidth = _playerData.ShotSpawnWidth;
         Vector2 center = transform.position;
 
@@ -154,7 +164,7 @@ public class PlayerShooter : MonoBehaviour
             Vector2 origin = new Vector2(center.x + offsetX, center.y);
 
             Bullet bullet = _bulletPool.Get();
-            bullet.Launch(origin, direction, _playerData, _terrain, _scrollRig, _gameSession, _releaseBulletAction);
+            bullet.Launch(origin, direction, digRadius, bulletPower, _playerData, _terrain, _scrollRig, _gameSession, _releaseBulletAction);
         }
     }
 

@@ -16,9 +16,6 @@ public class EnemyData : ScriptableObject
     [SerializeField, Range(0f, 10f), Tooltip("画面の中で上へ流れる速さ（ブロック/秒）")]
     private float _upwardSpeedInScreen = 2f;
 
-    [SerializeField, Range(1, 10), Tooltip("自機に体当たりしたときのダメージ")]
-    private int _contactDamage = 1;
-
     [SerializeField, Range(0, 10000), Tooltip("倒したときに増えるスコア")]
     private int _score = 500;
 
@@ -55,7 +52,6 @@ public class EnemyData : ScriptableObject
     public int MaxHp => _maxHp;
     public float MoveSpeed => _moveSpeed;
     public float UpwardSpeedInScreen => _upwardSpeedInScreen;
-    public int ContactDamage => _contactDamage;
     public int Score => _score;
     public float DigRadius => _digRadius;
     public int DigPower => _digPower;

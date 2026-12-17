@@ -17,7 +17,7 @@ public class GameSession : MonoBehaviour
     [SerializeField, Tooltip("ステージの長さなどのスクロール設定")]
     private ScrollData _scrollData;
 
-    [SerializeField, Tooltip("回復に必要な鉱石のかたまり数などの自機設定")]
+    [SerializeField, Tooltip("ダッシュのクールタイム短縮などの自機設定")]
     private PlayerData _playerData;
 
     [SerializeField, Tooltip("土ブロックの設定（スコア計算用）")]
@@ -39,8 +39,11 @@ public class GameSession : MonoBehaviour
     [SerializeField, Tooltip("自機のショット")]
     private PlayerShooter _playerShooter;
 
-    [SerializeField, Tooltip("自機のHP")]
-    private PlayerHealth _playerHealth;
+    [SerializeField, Tooltip("自機の敵との接触")]
+    private PlayerContact _playerContact;
+
+    [SerializeField, Tooltip("自機の成長")]
+    private PlayerGrowth _playerGrowth;
 
     [SerializeField, Tooltip("自機のダッシュ")]
     private PlayerDash _playerDash;
@@ -75,7 +78,6 @@ public class GameSession : MonoBehaviour
     private float _countdownStepDuration = 1f;
 
     private int _score;
-    private int _oreLumpProgress;
     private GameEndReason _endReason = GameEndReason.None;
     private float _endWaitTimer;
     private bool _hasRequestedResult;
@@ -98,11 +100,23 @@ public class GameSession : MonoBehaviour
     /// <summary>自機がいちばん深く進んだ深さ（km）。6400km を超えない。</summary>
     public float DepthKm => _playerMover != null ? _playerMover.MaxDepthKm : 0f;
 
-    /// <summary>現在のHP。</summary>
-    public int CurrentHp => _playerHealth != null ? _playerHealth.CurrentHp : 0;
+    /// <summary>現在のレベル（1 から始まる）。</summary>
+    public int CurrentLevel => _playerGrowth != null ? _playerGrowth.CurrentLevel : 1;
 
-    /// <summary>最大HP。</summary>
-    public int MaxHp => _playerHealth != null ? _playerHealth.MaxHp : 0;
+    /// <summary>到達できる最大レベル。</summary>
+    public int MaxLevel => _playerGrowth != null ? _playerGrowth.MaxLevel : 1;
+
+    /// <summary>最大レベルに達しているか。</summary>
+    public bool IsMaxLevel => _playerGrowth != null && _playerGrowth.IsMaxLevel;
+
+    /// <summary>次のレベルまでにためた鉱石のかたまりの数（最大レベルでは 0）。</summary>
+    public int CurrentOreProgress => _playerGrowth != null ? _playerGrowth.CurrentOreProgress : 0;
+
+    /// <summary>1レベル上がるのに必要な鉱石のかたまりの数。</summary>
+    public int OreLumpsPerLevel => _playerGrowth != null ? _playerGrowth.OreLumpsPerLevel : 0;
+
+    /// <summary>次のレベルまでのたまり具合（0〜1。最大レベルでは 1）。</summary>
+    public float LevelProgress => _playerGrowth != null ? _playerGrowth.LevelProgress : 0f;
 
     /// <summary>ダッシュのクールタイムのたまり具合（0〜1。1 で使える）。</summary>
     public float DashCooldownProgress => _playerDash != null ? _playerDash.CooldownProgress : 0f;
@@ -131,8 +145,11 @@ public class GameSession : MonoBehaviour
     /// <summary>シーン内の PlayerMover。</summary>
     public PlayerMover PlayerMover => _playerMover;
 
-    /// <summary>シーン内の PlayerHealth。</summary>
-    public PlayerHealth PlayerHealth => _playerHealth;
+    /// <summary>シーン内の PlayerContact。</summary>
+    public PlayerContact PlayerContact => _playerContact;
+
+    /// <summary>シーン内の PlayerGrowth。</summary>
+    public PlayerGrowth PlayerGrowth => _playerGrowth;
 
     /// <summary>シーン内の PlayerDash。</summary>
     public PlayerDash PlayerDash => _playerDash;
@@ -190,18 +207,11 @@ public class GameSession : MonoBehaviour
         if (reachedTop)
         {
             EndGame(GameEndReason.Deadline);
-            return;
-        }
-
-        bool isDead = _playerHealth != null && _playerHealth.IsDead;
-        if (isDead)
-        {
-            EndGame(GameEndReason.OutOfHp);
         }
     }
 
     /// <summary>
-    ///     地面を削った結果から、スコア・HP回復・ダッシュのクールタイム短縮と破片演出を反映する。
+    ///     地面を削った結果から、スコア・成長・ダッシュのクールタイム短縮と破片演出を反映する。
     ///     弾、敵の爆発、ダッシュで削ったときだけ呼ぶ。
     /// </summary>
     public void ApplyDigResult(DigResult result, Vector2 position)
@@ -232,21 +242,14 @@ public class GameSession : MonoBehaviour
             _score += gainedScore;
         }
 
-        if (result.OreLumpCount > 0 && _playerData != null)
+        if (result.OreLumpCount > 0)
         {
-            if (_playerHealth != null)
+            if (_playerGrowth != null)
             {
-                _oreLumpProgress += result.OreLumpCount;
-                int requiredLumps = _playerData.OreLumpsPerHeal;
-                if (requiredLumps > 0 && _oreLumpProgress >= requiredLumps)
-                {
-                    int healAmount = _oreLumpProgress / requiredLumps;
-                    _oreLumpProgress %= requiredLumps;
-                    _playerHealth.Heal(healAmount);
-                }
+                _playerGrowth.AddOreLumps(result.OreLumpCount);
             }
 
-            if (_playerDash != null)
+            if (_playerDash != null && _playerData != null)
             {
                 float reduction = result.OreLumpCount * _playerData.DashCooldownReductionPerOreLump;
                 _playerDash.ReduceCooldown(reduction);
@@ -334,7 +337,6 @@ public class GameSession : MonoBehaviour
         {
             GameEndReason.Clear => "クリア",
             GameEndReason.Deadline => "ゲームオーバー（提出期限切れ）",
-            GameEndReason.OutOfHp => "ゲームオーバー（HP切れ）",
             _ => "終了",
         };
         Debug.Log($"{label}：スコア {_score} / 到達深さ {DepthKm:F1} km（{DepthBlocks:F1} ブロック）");
