@@ -37,6 +37,9 @@ public class Bullet : MonoBehaviour
     {
         transform.position = new Vector3(startPosition.x, startPosition.y, 0f);
         _direction = direction.normalized;
+        // 弾の絵は真下向きが基準。真下から進む向きまでの角度だけ回し、先端を進む向きに合わせる。
+        float angle = Vector2.SignedAngle(Vector2.down, _direction);
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
         _digRadius = digRadius;
         _bulletPower = bulletPower;
         _playerData = playerData;
