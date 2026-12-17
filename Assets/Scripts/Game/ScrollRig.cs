@@ -35,6 +35,9 @@ public class ScrollRig : MonoBehaviour
     /// <summary>画面上端のワールド y 座標。カメラが揺れても変わらないよう、ScrollRig の位置から計算する。</summary>
     public float ScreenTopY => transform.position.y + HalfScreenHeight;
 
+    /// <summary>提出期限の線（帯の下端）のワールド y 座標。_scrollData が無ければ ScreenTopY を返す。</summary>
+    public float DeadlineY => ScreenTopY - (_scrollData != null ? _scrollData.DeadlineBandHeight : 0f);
+
     /// <summary>画面下端のワールド y 座標。カメラが揺れても変わらないよう、ScrollRig の位置から計算する。</summary>
     public float ScreenBottomY => transform.position.y - HalfScreenHeight;
 
