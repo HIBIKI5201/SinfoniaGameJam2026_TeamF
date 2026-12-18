@@ -50,7 +50,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CoreView
   _terrain: {fileID: 0}
   _scrollData: {fileID: 0}
-  _offsetBelowGoalBlocks: 5
+  _offsetBelowGoalBlocks: 3
   _circleRenderers:
   - {fileID: 6609944992183589572}
   - {fileID: 7398531977906424664}
