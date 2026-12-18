@@ -19,7 +19,7 @@ MonoBehaviour:
   _digRadius: 0.6
   _digPower: 1
   _digIntervalDistance: 0.25
-  _explosionRadius: 2
+  _explosionRadius: 4
   _explosionPower: 3
   _hitFeedback: {fileID: 11400000, guid: 718c44ac23f4a7241903d430c9bfa433, type: 2}
   _explodeFeedback: {fileID: 11400000, guid: f3439658aeecbf8488efb7b0c150d45c, type: 2}

@@ -21,6 +21,15 @@ public class StartCountdownView : MonoBehaviour
     [SerializeField, Tooltip("表示のオン・オフを切り替える Canvas")]
     private Canvas _canvas;
 
+    [SerializeField, Tooltip("音を鳴らす演出プレイヤー")]
+    private FeedbackPlayer _feedbackPlayer;
+
+    [SerializeField, Tooltip("3・2・1 の数字が出たときの演出")]
+    private FeedbackData _numberFeedback;
+
+    [SerializeField, Tooltip("GO! が出たときの演出")]
+    private FeedbackData _goFeedback;
+
     [Header("表示設定")]
     [SerializeField, Tooltip("カウントダウンが終わったときに出す文字")]
     private string _goText = "GO!";
@@ -136,6 +145,11 @@ public class StartCountdownView : MonoBehaviour
         _numberElapsed = 0f;
         _countdownText.rectTransform.localScale = Vector3.one * _popStartScale;
         SetTextAlpha(1f);
+
+        if (number > 0 && _feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_numberFeedback, Vector2.zero);
+        }
     }
 
     private int GetNumberFontSize(int number)
@@ -188,6 +202,11 @@ public class StartCountdownView : MonoBehaviour
         _countdownText.fontSize = _goFontSize;
         _countdownText.rectTransform.localScale = Vector3.one * _goStartScale;
         SetTextAlpha(1f);
+
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_goFeedback, Vector2.zero);
+        }
     }
 
     private void UpdateGoFade(float deltaTime)

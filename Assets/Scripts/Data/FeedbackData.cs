@@ -10,6 +10,9 @@ public class FeedbackData : ScriptableObject
     [SerializeField, Tooltip("再生する破片のプレハブ（空なら出さない）")]
     private ParticleSystem _particlePrefab;
 
+    [SerializeField, Tooltip("破片とは別に出す、絵のパーティクル（爆発のアニメーションなど）。色と数は上書きしない。空なら出さない")]
+    private ParticleSystem _sheetParticlePrefab;
+
     [SerializeField, Tooltip("オンにすると、下の色と数でプレハブの設定を上書きする")]
     private bool _overrideParticles = true;
 
@@ -60,6 +63,7 @@ public class FeedbackData : ScriptableObject
     private float _flashDuration;
 
     public ParticleSystem ParticlePrefab => _particlePrefab;
+    public ParticleSystem SheetParticlePrefab => _sheetParticlePrefab;
     public bool OverrideParticles => _overrideParticles;
     public Color ParticleColor => _particleColor;
     public bool UseTwoParticleColors => _useTwoParticleColors;

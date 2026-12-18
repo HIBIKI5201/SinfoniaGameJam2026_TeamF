@@ -211,13 +211,18 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
 
     private void PlayParticle(FeedbackData data, Vector3 position)
     {
-        ParticleSystem prefab = data.ParticlePrefab;
+        PlayParticlePrefab(data.ParticlePrefab, data, position, data.OverrideParticles);
+        PlayParticlePrefab(data.SheetParticlePrefab, data, position, false);
+    }
+
+    private void PlayParticlePrefab(ParticleSystem prefab, FeedbackData data, Vector3 position, bool overrideParticles)
+    {
         if (prefab == null)
         {
             return;
         }
 
-        if (data.OverrideParticles && data.ParticleCount <= 0)
+        if (overrideParticles && data.ParticleCount <= 0)
         {
             return;
         }
@@ -243,7 +248,7 @@ public class FeedbackPlayer : MonoBehaviour, IGameplayPausable
         ParticleSystem.MainModule main = instance.main;
         ParticleSystem.EmissionModule emission = instance.emission;
 
-        if (data.OverrideParticles)
+        if (overrideParticles)
         {
             main.startColor = data.GetParticleStartColor();
             emission.enabled = false;

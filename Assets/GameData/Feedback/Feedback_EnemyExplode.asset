@@ -13,12 +13,13 @@ MonoBehaviour:
   m_Name: Feedback_EnemyExplode
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackData
   _particlePrefab: {fileID: 6090621327234658306, guid: 418858fc4176d324092c5bef6f4bd730, type: 3}
+  _sheetParticlePrefab: {fileID: 7369349889077102335, guid: 291d3d19c0df94c408cf5d56613bf114, type: 3}
   _overrideParticles: 1
   _particleColor: {r: 1, g: 0.2, b: 0.1, a: 1}
   _useTwoParticleColors: 1
   _particleSecondColor: {r: 1, g: 0.6, b: 0.1, a: 1}
   _particleCount: 30
-  _seClip: {fileID: 0}
+  _seClip: {fileID: 8300000, guid: e2c33cb38f51cb64ca70ef68c8c546ce, type: 3}
   _seVolume: 0.9
   _seMinInterval: 0
   _hitStopDuration: 0.06
