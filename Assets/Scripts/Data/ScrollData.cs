@@ -34,7 +34,11 @@ public class ScrollData : ScriptableObject
     [SerializeField, Range(0f, 12f), Tooltip("自機の上の辺から提出期限の線までの距離がこれ以下になったら警告を始める（ブロック）")]
     private float _warningDistanceBlocks = 5f;
 
-    [SerializeField, ReadOnly, Tooltip("今の設定でクリアまでにかかる想定秒数（自動計算）")]
+    [Header("タイムボーナス")]
+    [SerializeField, Range(0, 1000), Tooltip("クリアしたとき、想定秒数より1秒早いごとに足す点数。0 ならボーナスなし")]
+    private int _timeBonusPerSecond = 100;
+
+    [SerializeField, ReadOnly, Tooltip("今の設定でクリアまでにかかる想定秒数（自動計算）。タイムボーナスの目標秒数にも使う")]
     private float _estimatedClearSeconds;
 
     public int StageLengthInBlocks => _stageLengthInBlocks;
@@ -45,10 +49,28 @@ public class ScrollData : ScriptableObject
     public float DeadlineBandHeight => _deadlineBandHeight;
     public float WarningDistanceBlocks => _warningDistanceBlocks;
     public float EstimatedClearSeconds => _estimatedClearSeconds;
+    public int TimeBonusPerSecond => _timeBonusPerSecond;
 
     private void OnValidate()
     {
         _estimatedClearSeconds = CalculateEstimatedClearSeconds();
+    }
+
+    /// <summary>
+    ///     クリアにかかった秒数から、タイムボーナスの点数を返す。
+    ///     想定秒数より早いほど多く、想定秒数より遅ければ 0。
+    /// </summary>
+    public int GetTimeBonus(float clearSeconds)
+    {
+        // 実行中も今の設定の値を使うため、想定秒数はここで計算し直す。
+        float targetSeconds = CalculateEstimatedClearSeconds();
+        float fasterSeconds = targetSeconds - clearSeconds;
+        if (fasterSeconds <= 0f)
+        {
+            return 0;
+        }
+
+        return Mathf.RoundToInt(fasterSeconds * _timeBonusPerSecond);
     }
 
     /// <summary>

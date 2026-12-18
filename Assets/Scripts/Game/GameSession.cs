@@ -84,6 +84,8 @@ public class GameSession : MonoBehaviour
     private float _countdownStepDuration = 1f;
 
     private int _score;
+    private float _playSeconds;
+    private int _timeBonus;
     private GameEndReason _endReason = GameEndReason.None;
     private float _endWaitTimer;
     private bool _hasRequestedResult;
@@ -96,6 +98,12 @@ public class GameSession : MonoBehaviour
 
     /// <summary>いま出す数字（3、2、1）。始まったあとは 0。</summary>
     public int CountdownNumber => _isStarted ? 0 : _countdownNumber;
+
+    /// <summary>カウントダウンのあとから数えたプレイ時間（秒）。ポーズ中は数えない。</summary>
+    public float PlaySeconds => _playSeconds;
+
+    /// <summary>クリアしたときのタイムボーナス。クリア前と、提出期限切れのときは 0。</summary>
+    public int TimeBonus => _timeBonus;
 
     /// <summary>現在のスコア。</summary>
     public int Score => _score;
@@ -202,6 +210,8 @@ public class GameSession : MonoBehaviour
             UpdateCountdown();
             return;
         }
+
+        _playSeconds += Time.deltaTime;
 
         if (_scrollData != null && _playerMover != null && _playerMover.MaxDepthBlocks >= _scrollData.StageLengthInBlocks)
         {
@@ -346,7 +356,16 @@ public class GameSession : MonoBehaviour
             _coreView.Explode();
         }
 
+        // 早くクリアしたほど、タイムボーナスを足す。提出期限切れのときは足さない。
+        if (reason == GameEndReason.Clear && _scrollData != null)
+        {
+            _timeBonus = _scrollData.GetTimeBonus(_playSeconds);
+            _score += _timeBonus;
+        }
+
         PlayResult.Score = _score;
+        PlayResult.PlaySeconds = _playSeconds;
+        PlayResult.TimeBonus = _timeBonus;
         PlayResult.DepthKm = DepthKm;
         PlayResult.IsClear = IsClear;
         PlayResult.EndReason = _endReason;
@@ -357,7 +376,7 @@ public class GameSession : MonoBehaviour
             GameEndReason.Deadline => "ゲームオーバー（提出期限切れ）",
             _ => "終了",
         };
-        Debug.Log($"{label}：スコア {_score} / 到達深さ {DepthKm:F1} km（{DepthBlocks:F1} ブロック）");
+        Debug.Log($"{label}：スコア {_score}（タイムボーナス {_timeBonus}） / 時間 {_playSeconds:F1} 秒 / 到達深さ {DepthKm:F1} km（{DepthBlocks:F1} ブロック）");
     }
 
     private void UpdateEndTransition()
