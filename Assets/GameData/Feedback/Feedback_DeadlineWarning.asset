@@ -18,7 +18,7 @@ MonoBehaviour:
   _useTwoParticleColors: 0
   _particleSecondColor: {r: 1, g: 1, b: 1, a: 1}
   _particleCount: 0
-  _seClip: {fileID: 8300000, guid: 1b3d302d1c006e64b87758bd4cb8c2d9, type: 3}
+  _seClip: {fileID: 8300000, guid: 954ea172760aa364aada9867b6f6f656, type: 3}
   _seVolume: 0.6
   _seMinInterval: 0.57
   _hitStopDuration: 0

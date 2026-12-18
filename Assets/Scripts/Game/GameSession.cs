@@ -64,6 +64,9 @@ public class GameSession : MonoBehaviour
     [SerializeField, Tooltip("ゴール時の核の爆発演出")]
     private FeedbackData _coreExplosionFeedback;
 
+    [SerializeField, Tooltip("提出期限に追いつかれたときの演出")]
+    private FeedbackData _deadlineReachedFeedback;
+
     [SerializeField, Range(0f, 3f), Tooltip("核の爆発から画面が白くなり始めるまでの秒数")]
     private float _clearWhiteFadeDelay = 0.8f;
 
@@ -325,6 +328,11 @@ public class GameSession : MonoBehaviour
             {
                 Vector3 explosionPosition = _playerMover != null ? _playerMover.transform.position : Vector3.zero;
                 _feedbackPlayer.Play(_coreExplosionFeedback, explosionPosition);
+            }
+            else if (reason == GameEndReason.Deadline)
+            {
+                Vector3 reachedPosition = _playerMover != null ? _playerMover.transform.position : Vector3.zero;
+                _feedbackPlayer.Play(_deadlineReachedFeedback, reachedPosition);
             }
         }
 

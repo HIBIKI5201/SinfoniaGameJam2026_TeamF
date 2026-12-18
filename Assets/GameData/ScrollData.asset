@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fafa79f33e3b13409fd80932531f818, type: 3}
   m_Name: ScrollData
   m_EditorClassIdentifier: Assembly-CSharp::ScrollData
-  _stageLengthInBlocks: 900
+  _stageLengthInBlocks: 800
   _speedCurve:
     serializedVersion: 2
     m_Curve:
@@ -42,4 +42,4 @@ MonoBehaviour:
   _boostStartRatio: 0.333
   _deadlineBandHeight: 1.5
   _warningDistanceBlocks: 5
-  _estimatedClearSeconds: 176.54883
+  _estimatedClearSeconds: 156.93228

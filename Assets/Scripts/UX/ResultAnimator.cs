@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using SymphonyFramework.Exceptions;
+using SymphonyFramework.SonorityModule;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -127,11 +129,17 @@ public class ResultAnimator : MonoBehaviour
     [SerializeField, Tooltip("見出しの判子を押すときのSE")]
     private AudioClip _stampSe;
 
+    [SerializeField, Tooltip("期限切れのときに判子を押すSE。空ならクリアと同じ _stampSe を使う")]
+    private AudioClip _deadlineStampSe;
+
     [SerializeField, Tooltip("ボタン決定時のSE")]
     private AudioClip _submitSe;
 
     [SerializeField, Tooltip("惑星爆発時のSE")]
     private AudioClip _explosionSe;
+
+    [SerializeField, Range(0f, 1f), Tooltip("SEの音量")]
+    private float _seVolume = 0.8f;
 
     private bool _isAnimating;
     private bool _canAcceptSkip;
@@ -309,10 +317,12 @@ public class ResultAnimator : MonoBehaviour
             : 3f;
         float totalPhase1 = Mathf.Max(_fadeInDuration, scrollDuration);
         float elapsed = 0f;
+        float depthSeTimer = 0f;
 
         while (elapsed < totalPhase1)
         {
             elapsed += Time.unscaledDeltaTime;
+            depthSeTimer += Time.unscaledDeltaTime;
 
             if (_fadeOverlay != null)
             {
@@ -340,6 +350,12 @@ public class ResultAnimator : MonoBehaviour
             if (_resultView != null)
             {
                 _resultView.SetDepthDisplay(currentDepth);
+            }
+
+            if (scrollT < 1f && depthSeTimer >= _countSeInterval)
+            {
+                depthSeTimer = 0f;
+                PlaySe(_countUpSe);
             }
 
             yield return null;
@@ -378,7 +394,8 @@ public class ResultAnimator : MonoBehaviour
             _headlineRect.localScale = Vector3.one;
         }
 
-        PlaySe(_stampSe);
+        AudioClip stampClip = !_isClear && _deadlineStampSe != null ? _deadlineStampSe : _stampSe;
+        PlaySe(stampClip);
 
         if (_isClear)
         {
@@ -388,13 +405,11 @@ public class ResultAnimator : MonoBehaviour
 
         // 3. スコアを0から数え上げ、最後に弾ませる
         float scoreElapsed = 0f;
-        float seTimer = 0f;
         int lastShownScore = -1;
 
         while (scoreElapsed < _scoreCountDuration)
         {
             scoreElapsed += Time.unscaledDeltaTime;
-            seTimer += Time.unscaledDeltaTime;
 
             float t = Mathf.Clamp01(scoreElapsed / Mathf.Max(0.01f, _scoreCountDuration));
             int shownScore = Mathf.RoundToInt(Mathf.Lerp(0f, _targetScore, t));
@@ -404,12 +419,6 @@ public class ResultAnimator : MonoBehaviour
                 if (_resultView != null)
                 {
                     _resultView.SetScoreDisplay(shownScore);
-                }
-
-                if (seTimer >= _countSeInterval)
-                {
-                    seTimer = 0f;
-                    PlaySe(_countUpSe);
                 }
             }
 
@@ -709,9 +718,27 @@ public class ResultAnimator : MonoBehaviour
 
     private void PlaySe(AudioClip clip)
     {
-        if (clip != null && _audioSource != null)
+        if (clip == null || _seVolume <= 0f)
         {
-            _audioSource.PlayOneShot(clip);
+            return;
+        }
+
+        try
+        {
+            if (Sonority.TryGetSource(AudioGroupTypeEnum.SE.ToString(), out AudioSource source) && source != null)
+            {
+                source.PlayOneShot(clip, _seVolume);
+                return;
+            }
+        }
+        catch (NotInitializedException)
+        {
+            return;
+        }
+
+        if (_audioSource != null)
+        {
+            _audioSource.PlayOneShot(clip, _seVolume);
         }
     }
 }
