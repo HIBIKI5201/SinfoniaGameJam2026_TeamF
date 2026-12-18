@@ -12,6 +12,9 @@ public class TitleView : MonoBehaviour
     [SerializeField, Tooltip("最初に選択状態にするボタン（スタート）")]
     private Button _firstSelectedButton;
 
+    [SerializeField, Tooltip("操作方法パネル")]
+    private HowToPlayView _howToPlayView;
+
     private bool _isLoading;
 
     private void Start()
@@ -30,6 +33,13 @@ public class TitleView : MonoBehaviour
         _isLoading = true;
 
         await Attacca.LoadAsync("Game", mode: LoadSceneMode.Single);
+    }
+
+    // 操作方法ボタンの On Click () に登録する。
+    public void OnHowToPlayClicked()
+    {
+        if (_isLoading || _howToPlayView == null) return;
+        _howToPlayView.Open();
     }
 
     // ゲーム終了ボタンの On Click () に登録する。
