@@ -31,6 +31,11 @@ public class Enemy : MonoBehaviour
     private bool _hasBaseVisual;
     private float _hitFlashRemaining;
 
+    // 次の弾を撃つまでの残り時間（撃てる位置にいる間だけ減らす）。
+    private float _shotTimer;
+    // 撃つ前の予告の残り時間（0 なら予告中ではない）。
+    private float _shotWarningRemaining;
+
     /// <summary>現在のHP。</summary>
     public int CurrentHp => _currentHp;
 
@@ -61,6 +66,8 @@ public class Enemy : MonoBehaviour
         _currentHp = _enemyData != null ? _enemyData.MaxHp : 1;
         _distanceSinceLastDig = 0f;
         _isDead = false;
+        _shotTimer = _enemyData != null ? _enemyData.FirstShotDelay : 0f;
+        _shotWarningRemaining = 0f;
         ResetHitFlash();
     }
 
@@ -92,6 +99,7 @@ public class Enemy : MonoBehaviour
         transform.position = new Vector3(nextPosition.x, nextPosition.y, transform.position.z);
 
         DigAlongPath(previousPosition, nextPosition, delta.magnitude);
+        UpdateShooting(Time.deltaTime);
 
         if (IsOutOfBounds(transform.position))
         {
@@ -152,6 +160,126 @@ public class Enemy : MonoBehaviour
             // 敵が通って壊した鉱石は敵に取られるため、GameSession には渡さない。
             _terrain.Dig(digPosition, digRadius, _enemyData.DigPower);
         }
+    }
+
+    /// <summary>
+    ///     撃つまでの時間を数え、予告のあとに自機へ向けて弾を1発撃つ。
+    /// </summary>
+    private void UpdateShooting(float deltaTime)
+    {
+        if (_enemyData.BulletPrefab == null || _gameSession == null || !_gameSession.IsStarted)
+        {
+            return;
+        }
+
+        PlayerContact player = _gameSession.PlayerContact;
+        if (player == null)
+        {
+            return;
+        }
+
+        // 予告中：光ってふくらませ、終わったら撃つ。
+        if (_shotWarningRemaining > 0f)
+        {
+            _shotWarningRemaining -= deltaTime;
+            if (_shotWarningRemaining > 0f)
+            {
+                ShowShotWarning();
+                return;
+            }
+
+            ResetHitFlash();
+            _shotTimer = _enemyData.ShotInterval;
+            // 予告のあいだに画面の外へ出たら撃たない。
+            if (CanShoot())
+            {
+                Shoot(player.transform.position);
+            }
+
+            return;
+        }
+
+        // 画面の外や上の端の近くにいる間は、時間を数えない。
+        if (!CanShoot())
+        {
+            return;
+        }
+
+        _shotTimer -= deltaTime;
+        if (_shotTimer <= 0f)
+        {
+            _shotWarningRemaining = _enemyData.ShotWarningDuration;
+            if (_shotWarningRemaining <= 0f)
+            {
+                _shotTimer = _enemyData.ShotInterval;
+                Shoot(player.transform.position);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     いまの位置から弾を撃ってよいか。画面の中にいて、上の端の近くでないときだけ撃つ。
+    /// </summary>
+    private bool CanShoot()
+    {
+        if (_scrollRig == null)
+        {
+            return false;
+        }
+
+        Vector3 position = transform.position;
+        float halfWidth = TerrainGrid.WidthInBlocks * 0.5f;
+        if (position.x < -halfWidth || position.x > halfWidth)
+        {
+            return false;
+        }
+
+        if (position.y < _scrollRig.ScreenBottomY)
+        {
+            return false;
+        }
+
+        if (position.y > _scrollRig.ScreenTopY - _enemyData.NoShotTopMargin)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void Shoot(Vector3 targetPosition)
+    {
+        Vector2 direction = targetPosition - transform.position;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            direction = Vector2.down;
+        }
+
+        EnemyBullet bullet = Instantiate(_enemyData.BulletPrefab, transform.position, Quaternion.identity);
+        bullet.Launch(direction, _enemyData.BulletSpeed, _enemyData.BulletLifetime, _scrollRig, _gameSession);
+
+        if (_feedbackPlayer != null)
+        {
+            _feedbackPlayer.Play(_enemyData.ShotFeedback, transform.position);
+        }
+    }
+
+    /// <summary>
+    ///     撃つ前の予告。予告の色に近づけながら、だんだん大きくする。
+    /// </summary>
+    private void ShowShotWarning()
+    {
+        CacheVisualDefaults();
+        if (_visualRenderer == null || _enemyData.ShotWarningDuration <= 0f)
+        {
+            return;
+        }
+
+        // 0（予告の始まり）から 1（撃つ直前）まで進む値。
+        float progress = 1f - _shotWarningRemaining / _enemyData.ShotWarningDuration;
+        _visualRenderer.color = Color.Lerp(_baseVisualColor, _enemyData.ShotWarningColor, progress);
+        float scale = Mathf.Lerp(1f, _enemyData.ShotWarningScaleMultiplier, progress);
+        _visualRenderer.transform.localScale = _baseVisualScale * scale;
     }
 
     private bool IsOutOfBounds(Vector3 position)

@@ -36,7 +36,38 @@ public class EnemyData : ScriptableObject
     [SerializeField, Range(1, 20), Tooltip("爆発の威力（粒の耐久を減らす量）")]
     private int _explosionPower = 3;
 
+    [Header("弾")]
+    [SerializeField, Tooltip("撃つ弾のプレハブ（空なら撃たない）")]
+    private EnemyBullet _bulletPrefab;
+
+    [SerializeField, Range(0.5f, 10f), Tooltip("弾を撃つ間隔（秒）。画面の中で撃てる位置にいる間だけ数える")]
+    private float _shotInterval = 2.5f;
+
+    [SerializeField, Range(0f, 5f), Tooltip("画面に入ってから最初の1発を撃つまでの時間（秒）")]
+    private float _firstShotDelay = 1.2f;
+
+    [SerializeField, Range(0.5f, 15f), Tooltip("弾の速さ（画面の中で進むブロック/秒）。自機の移動より十分遅くする")]
+    private float _bulletSpeed = 4f;
+
+    [SerializeField, Range(0.5f, 15f), Tooltip("弾が消えるまでの秒数。画面の外に出たらその前でも消える")]
+    private float _bulletLifetime = 5f;
+
+    [SerializeField, Range(0f, 2f), Tooltip("撃つ前に光ってふくらむ予告の秒数")]
+    private float _shotWarningDuration = 0.5f;
+
+    [SerializeField, Tooltip("予告のときに近づける色")]
+    private Color _shotWarningColor = new Color(1f, 0.3f, 0.55f, 1f);
+
+    [SerializeField, Range(1f, 2f), Tooltip("予告の最後に見た目を大きくする倍率")]
+    private float _shotWarningScaleMultiplier = 1.4f;
+
+    [SerializeField, Range(0f, 10f), Tooltip("画面の上の端からこの範囲（ブロック）にいる間は撃たない")]
+    private float _noShotTopMargin = 3f;
+
     [Header("演出")]
+    [SerializeField, Tooltip("弾を撃ったときの演出")]
+    private FeedbackData _shotFeedback;
+
     [SerializeField, Tooltip("弾が当たったときの演出")]
     private FeedbackData _hitFeedback;
 
@@ -58,6 +89,16 @@ public class EnemyData : ScriptableObject
     public float DigIntervalDistance => _digIntervalDistance;
     public float ExplosionRadius => _explosionRadius;
     public int ExplosionPower => _explosionPower;
+    public EnemyBullet BulletPrefab => _bulletPrefab;
+    public float ShotInterval => _shotInterval;
+    public float FirstShotDelay => _firstShotDelay;
+    public float BulletSpeed => _bulletSpeed;
+    public float BulletLifetime => _bulletLifetime;
+    public float ShotWarningDuration => _shotWarningDuration;
+    public Color ShotWarningColor => _shotWarningColor;
+    public float ShotWarningScaleMultiplier => _shotWarningScaleMultiplier;
+    public float NoShotTopMargin => _noShotTopMargin;
+    public FeedbackData ShotFeedback => _shotFeedback;
     public FeedbackData HitFeedback => _hitFeedback;
     public FeedbackData ExplodeFeedback => _explodeFeedback;
     public float HitFlashDuration => _hitFlashDuration;
