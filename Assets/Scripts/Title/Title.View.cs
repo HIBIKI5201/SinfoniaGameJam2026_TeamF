@@ -15,6 +15,9 @@ public class TitleView : MonoBehaviour
     [SerializeField, Tooltip("操作方法パネル")]
     private HowToPlayView _howToPlayView;
 
+    [SerializeField, Tooltip("スタート後に再生するオープニングパネル")]
+    private OpeningView _openingView;
+
     private bool _isLoading;
 
     private void Start()
@@ -31,6 +34,18 @@ public class TitleView : MonoBehaviour
         // 連打しても、読み込みは1回だけにする。
         if (_isLoading) return;
         _isLoading = true;
+
+        if (_openingView != null)
+        {
+            try
+            {
+                await _openingView.Play();
+            }
+            catch (System.OperationCanceledException)
+            {
+                return;
+            }
+        }
 
         await Attacca.LoadAsync("Game", mode: LoadSceneMode.Single);
     }
