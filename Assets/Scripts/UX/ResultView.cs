@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SymphonyFramework.AttaccaModule;
 using TMPro;
 using UnityEngine;
@@ -30,6 +31,10 @@ public class ResultView : MonoBehaviour
     [SerializeField, Tooltip("獲得スコアのテキスト")]
     private TMP_Text _scoreText;
 
+    [Header("ランキング")]
+    [SerializeField, Tooltip("スコアランキングの表示（スコア演出のあとに出す）。RankingView の Load On Start はオフにする")]
+    private RankingView _rankingView;
+
     [Header("ボタン")]
     [SerializeField, Tooltip("もう一度遊ぶボタン（最初に選択される）")]
     private Button _retryButton;
@@ -52,6 +57,9 @@ public class ResultView : MonoBehaviour
     private Color _deadlineHeadlineColor = new Color(0.95f, 0.25f, 0.2f, 1f);
 
     private bool _isLoading;
+    private List<int> _rankingScores;
+    private int _rankIndex = -1;
+    private bool _isRankingShown;
 
     private void Start()
     {
@@ -64,6 +72,13 @@ public class ResultView : MonoBehaviour
         float depthKm = Mathf.Max(0f, PlayResult.DepthKm);
         int score = Mathf.Max(0, PlayResult.Score);
 
+        if (_rankingView != null)
+        {
+            _rankingView.SetVisible(false);
+        }
+
+        _ = RegisterScoreAsync(score);
+
         if (_animator != null)
         {
             _animator.Play(isClear, depthKm, score);
@@ -75,6 +90,51 @@ public class ResultView : MonoBehaviour
             SetScoreDisplay(score);
             SetButtonsInteractable(true);
             SelectInitialButton();
+            ShowRanking();
+        }
+    }
+
+    /// <summary>
+    ///     今回のスコアをランキングに追加して保存し、順位を覚えておく。
+    /// </summary>
+    private async Awaitable RegisterScoreAsync(int score)
+    {
+        // Result シーンを直接開いたとき（プレイしていないとき）は記録しない。
+        bool hasPlayed = PlayResult.EndReason != GameEndReason.None;
+        int rankIndex = hasPlayed ? await ScoreRanking.AddScoreAsync(score) : -1;
+        List<int> scores = await ScoreRanking.LoadScoresAsync();
+
+        // 読み込みのあいだにシーンが切り替わっていたら何もしない。
+        if (this == null)
+        {
+            return;
+        }
+
+        _rankIndex = rankIndex;
+        _rankingScores = scores;
+
+        // 演出が先にランキングを出していたら、ここで中身を書き込む。
+        if (_isRankingShown && _rankingView != null)
+        {
+            _rankingView.Show(_rankingScores, _rankIndex);
+        }
+    }
+
+    /// <summary>
+    ///     ランキングを表示する。ResultAnimator がボタンを出すときに呼ぶ。
+    /// </summary>
+    public void ShowRanking()
+    {
+        if (_rankingView == null)
+        {
+            return;
+        }
+
+        _isRankingShown = true;
+        _rankingView.SetVisible(true);
+        if (_rankingScores != null)
+        {
+            _rankingView.Show(_rankingScores, _rankIndex);
         }
     }
 
