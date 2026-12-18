@@ -61,6 +61,9 @@ public class GameSession : MonoBehaviour
     private FeedbackPlayer _feedbackPlayer;
 
     [Header("ゴール演出")]
+    [SerializeField, Tooltip("ゴール地点に表示する地球の核")]
+    private CoreView _coreView;
+
     [SerializeField, Tooltip("ゴール時の核の爆発演出")]
     private FeedbackData _coreExplosionFeedback;
 
@@ -326,7 +329,9 @@ public class GameSession : MonoBehaviour
             _feedbackPlayer.ClearHitStop();
             if (reason == GameEndReason.Clear)
             {
-                Vector3 explosionPosition = _playerMover != null ? _playerMover.transform.position : Vector3.zero;
+                Vector3 explosionPosition = _coreView != null
+                    ? _coreView.transform.position
+                    : (_playerMover != null ? _playerMover.transform.position : Vector3.zero);
                 _feedbackPlayer.Play(_coreExplosionFeedback, explosionPosition);
             }
             else if (reason == GameEndReason.Deadline)
@@ -334,6 +339,11 @@ public class GameSession : MonoBehaviour
                 Vector3 reachedPosition = _playerMover != null ? _playerMover.transform.position : Vector3.zero;
                 _feedbackPlayer.Play(_deadlineReachedFeedback, reachedPosition);
             }
+        }
+
+        if (reason == GameEndReason.Clear && _coreView != null)
+        {
+            _coreView.Explode();
         }
 
         PlayResult.Score = _score;
