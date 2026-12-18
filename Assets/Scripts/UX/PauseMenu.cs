@@ -36,6 +36,9 @@ public class PauseMenu : MonoBehaviour
     [SerializeField, Tooltip("右上の「×」ボタン。「続ける」と同じ動き")]
     private Button _closeButton;
 
+    [SerializeField, Tooltip("プレイ中に右上に出ているポーズボタン。押すとメニューを開く")]
+    private Button _pauseButton;
+
     [SerializeField, Tooltip("「リスタート」ボタン")]
     private Button _restartButton;
 
@@ -74,6 +77,7 @@ public class PauseMenu : MonoBehaviour
 
         AddClickListener(_resumeButton, Close);
         AddClickListener(_closeButton, Close);
+        AddClickListener(_pauseButton, Open);
         AddClickListener(_restartButton, OnRestartClicked);
         AddClickListener(_titleButton, OnTitleClicked);
     }
@@ -116,6 +120,12 @@ public class PauseMenu : MonoBehaviour
 
     private void Open()
     {
+        // すでに開いている・閉じている途中・シーン移動中なら何もしない（ポーズボタンの連打など）。
+        if (_isOpen || _isResuming || _isLoading)
+        {
+            return;
+        }
+
         // 終わったあとは開けない。カウントダウン中は開いてよい。
         if (_gameSession != null && _gameSession.IsEnded)
         {
