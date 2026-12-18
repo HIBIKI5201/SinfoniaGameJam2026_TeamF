@@ -21,6 +21,16 @@ MonoBehaviour:
   _digIntervalDistance: 0.25
   _explosionRadius: 4
   _explosionPower: 3
+  _bulletPrefab: {fileID: 8384603830131834600, guid: f2346559b8910f142877931b5eace732, type: 3}
+  _shotInterval: 2.5
+  _firstShotDelay: 1.2
+  _bulletSpeed: 4
+  _bulletLifetime: 5
+  _shotWarningDuration: 0.5
+  _shotWarningColor: {r: 1, g: 0.3, b: 0.55, a: 1}
+  _shotWarningScaleMultiplier: 1.4
+  _noShotTopMargin: 3
+  _shotFeedback: {fileID: 11400000, guid: b628082e8d289a54b9dc650a6204c15e, type: 2}
   _hitFeedback: {fileID: 11400000, guid: 718c44ac23f4a7241903d430c9bfa433, type: 2}
   _explodeFeedback: {fileID: 11400000, guid: f3439658aeecbf8488efb7b0c150d45c, type: 2}
   _hitFlashDuration: 0.06
