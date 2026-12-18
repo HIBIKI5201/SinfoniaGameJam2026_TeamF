@@ -31,6 +31,9 @@ public class ResultView : MonoBehaviour
     [SerializeField, Tooltip("獲得スコアのテキスト")]
     private TMP_Text _scoreText;
 
+    [SerializeField, Tooltip("クリアタイムとタイムボーナスのテキスト（なくても動く）。提出期限切れのときは空にする")]
+    private TMP_Text _timeBonusText;
+
     [Header("ランキング")]
     [SerializeField, Tooltip("スコアランキングの表示（スコア演出のあとに出す）。RankingView の Load On Start はオフにする")]
     private RankingView _rankingView;
@@ -71,6 +74,8 @@ public class ResultView : MonoBehaviour
         bool isClear = PlayResult.IsClear || PlayResult.EndReason == GameEndReason.Clear;
         float depthKm = Mathf.Max(0f, PlayResult.DepthKm);
         int score = Mathf.Max(0, PlayResult.Score);
+
+        SetTimeBonusDisplay(isClear, PlayResult.PlaySeconds, PlayResult.TimeBonus);
 
         if (_rankingView != null)
         {
@@ -159,6 +164,28 @@ public class ResultView : MonoBehaviour
         {
             _tokyoTowerText.text = $"東京タワー 約 {tokyoTowers:N0} 個分";
         }
+    }
+
+    /// <summary>
+    ///     クリアタイムとタイムボーナスを表示する。クリアしていないときは何も出さない。
+    /// </summary>
+    public void SetTimeBonusDisplay(bool isClear, float playSeconds, int timeBonus)
+    {
+        if (_timeBonusText == null)
+        {
+            return;
+        }
+
+        if (!isClear)
+        {
+            _timeBonusText.text = string.Empty;
+            return;
+        }
+
+        int totalSeconds = Mathf.FloorToInt(Mathf.Max(0f, playSeconds));
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        _timeBonusText.text = $"クリアタイム {minutes}:{seconds:00}  タイムボーナス +{timeBonus:N0}";
     }
 
     public void SetScoreDisplay(int score)

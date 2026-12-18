@@ -20,6 +20,12 @@ public static class PlayResult
     /// <summary>獲得したスコア。</summary>
     public static int Score { get; set; }
 
+    /// <summary>カウントダウンのあとから終わるまでにかかった秒数（ポーズ中は数えない）。</summary>
+    public static float PlaySeconds { get; set; }
+
+    /// <summary>クリアしたときのタイムボーナス。Score にはすでに足してある。</summary>
+    public static int TimeBonus { get; set; }
+
     /// <summary>いちばん深く進んだ深さ（km）。</summary>
     public static float DepthKm { get; set; }
 
@@ -37,6 +43,8 @@ public static class PlayResult
         DugChunks.Clear();
         FirstChunkNumber = 0;
         Score = 0;
+        PlaySeconds = 0f;
+        TimeBonus = 0;
         DepthKm = 0f;
         IsClear = false;
         EndReason = GameEndReason.None;
