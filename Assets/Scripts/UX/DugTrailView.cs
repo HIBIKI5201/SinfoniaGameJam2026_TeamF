@@ -158,6 +158,8 @@ public class DugTrailView : MonoBehaviour
     /// <summary>
     ///     到達点の線と「ここまで掘った！」を表示する。
     /// </summary>
+    public RectTransform ReachedMarker => _reachedMarker;
+
     public void ShowReachedMarker(float reachedDepthKm, bool visible)
     {
         if (_reachedMarker == null) return;

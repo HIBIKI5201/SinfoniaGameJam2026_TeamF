@@ -23,6 +23,9 @@ public class ResultAnimator : MonoBehaviour
     [SerializeField, Tooltip("掘った跡の帯表示")]
     private DugTrailView _dugTrailView;
 
+    [SerializeField, Tooltip("クリア時に帯の下からせり上がる地球の核（なくても動く）")]
+    private ResultCoreView _resultCoreView;
+
     [Header("演出対象のUI")]
     [SerializeField, Tooltip("クリア時の惑星爆発アニメーション")]
     private SpriteSequencePlayer _planetExplosionPlayer;
@@ -281,6 +284,11 @@ public class ResultAnimator : MonoBehaviour
             _planetExplosionPlayer.StopAndHide();
         }
 
+        if (_resultCoreView != null)
+        {
+            _resultCoreView.Hide();
+        }
+
         if (_headlineRect != null)
         {
             _headlineRect.gameObject.SetActive(false);
@@ -370,6 +378,12 @@ public class ResultAnimator : MonoBehaviour
         if (_resultView != null)
         {
             _resultView.SetDepthDisplay(_targetDepthKm);
+        }
+
+        // 1.5. クリア時のみ、帯の下から核がせり上がり、線に触れて光る（核は帯に残る）
+        if (_isClear && _resultCoreView != null && _dugTrailView != null && _dugTrailView.ReachedMarker != null)
+        {
+            yield return StartCoroutine(_resultCoreView.PlayRoutine(_dugTrailView.ReachedMarker));
         }
 
         // 2. 到達したら小さく揺らし、見出しを判子のように押す
