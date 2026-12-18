@@ -21,10 +21,10 @@ MonoBehaviour:
   _seClip: {fileID: 8300000, guid: 5e5e60652a71e0849a8c86889cf7fd4e, type: 3}
   _seVolume: 1
   _seMinInterval: 0
-  _hitStopDuration: 0
-  _shakeStrength: 0.8
+  _hitStopDuration: 0.12
+  _shakeStrength: 1
   _shakeDuration: 1
-  _flashColor: {r: 1, g: 1, b: 1, a: 1}
-  _flashIntensity: 0
-  _flashRadius: 0
-  _flashDuration: 0
+  _flashColor: {r: 1, g: 0.65, b: 0.2, a: 1}
+  _flashIntensity: 3.5
+  _flashRadius: 15
+  _flashDuration: 0.45
