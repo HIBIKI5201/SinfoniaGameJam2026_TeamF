@@ -456,7 +456,12 @@ public class ResultAnimator : MonoBehaviour
             }));
         }
 
-        // 4. ボタンを下から順に滑り込ませる
+        // 4. ランキングを出し、ボタンを下から順に滑り込ませる
+        if (_resultView != null)
+        {
+            _resultView.ShowRanking();
+        }
+
         if (_buttonRects != null && _buttonRects.Length > 0)
         {
             for (int i = 0; i < _buttonRects.Length; i++)
@@ -545,6 +550,11 @@ public class ResultAnimator : MonoBehaviour
                 _buttonRects[i].anchoredPosition = _buttonTargetPositions[i];
                 _buttonRects[i].localScale = Vector3.one;
             }
+        }
+
+        if (_resultView != null)
+        {
+            _resultView.ShowRanking();
         }
 
         if (_isClear && _confettiPieces.Count == 0)
